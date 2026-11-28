@@ -1564,8 +1564,8 @@ fn hold() -> bool {
     }
 }
 
-/// Delete `path` (a file, or a folder with everything in it). Links and junctions are left
-/// alone, never followed. Returns true if a stop was requested.
+/// Delete `path` (a file, or a folder with everything in it). A link or junction at `path`
+/// itself is left alone; inside the folder they are removed, never followed (see wipe_child). Returns true if a stop was requested.
 fn wipe_entry(path: &Path, left: &AtomicU64) -> bool {
     let Ok(m) = fs::symlink_metadata(path) else { return false };
     if is_reparse(&m) {
@@ -1604,10 +1604,32 @@ fn wipe_entry(path: &Path, left: &AtomicU64) -> bool {
     false
 }
 
+/// An entry inside a folder being emptied. A link or junction there is removed itself, never
+/// followed: its target stays (Next.js links .next/node_modules entries to the project's
+/// packages). Only the top-level target of a cleanup keeps a link in place (a cache folder the
+/// user moved to another drive with a junction).
+fn wipe_child(path: &Path, left: &AtomicU64) -> bool {
+    use std::os::windows::fs::FileTypeExt;
+    let Ok(m) = fs::symlink_metadata(path) else { return false };
+    let ft = m.file_type();
+    let res = if ft.is_symlink_dir() {
+        fs::remove_dir(path)
+    } else if ft.is_symlink_file() {
+        fs::remove_file(path)
+    } else {
+        return wipe_entry(path, left);
+    };
+    match res {
+        Ok(()) => FILES.fetch_add(1, Ordering::Relaxed),
+        Err(_) => left.fetch_add(1, Ordering::Relaxed),
+    };
+    false
+}
+
 fn wipe(dir: &Path, left: &AtomicU64) -> bool {
     let Ok(rd) = fs::read_dir(dir) else { return false };
     for e in rd.flatten() {
-        if hold() || wipe_entry(&e.path(), left) {
+        if hold() || wipe_child(&e.path(), left) {
             return true;
         }
     }
@@ -1620,7 +1642,7 @@ fn wipe_par(dir: &Path) -> (u64, bool) {
     let left = AtomicU64::new(0);
     let Ok(rd) = fs::read_dir(dir) else { return (0, false) };
     let entries: Vec<PathBuf> = rd.flatten().map(|e| e.path()).collect();
-    let stopped = par_map(&entries, |p| hold() || wipe_entry(p, &left)).into_iter().any(|s| s);
+    let stopped = par_map(&entries, |p| hold() || wipe_child(p, &left)).into_iter().any(|s| s);
     (left.into_inner(), stopped)
 }
 
@@ -2227,6 +2249,32 @@ mod tests {
         assert_eq!(r.done, vec![format!("w|{}", wt.to_string_lossy())], "{r:?}");
         assert!(!wt.exists());
         assert!(git(&repo, &["rev-parse", "--verify", "-q", "feature"])); // the branch stays
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn links_inside_a_wiped_folder_go_but_their_targets_stay() {
+        let root = tmp("links");
+        let outside = root.join("outside");
+        fs::create_dir_all(&outside).unwrap();
+        fs::write(outside.join("keep.txt"), "keep").unwrap();
+        let next = root.join(".next");
+        fs::create_dir_all(next.join("node_modules")).unwrap();
+        fs::write(next.join("a.js"), "a").unwrap();
+        let j = next.join("node_modules").join("pkg-123");
+        let made = std::process::Command::new("cmd").args(["/c", "mklink", "/J"]).arg(&j).arg(&outside).output().is_ok_and(|o| o.status.success());
+        assert!(made, "mklink /J failed");
+        let (left, stopped) = wipe_par(&next);
+        assert_eq!((left, stopped), (0, false));
+        assert_eq!(fs::read_dir(&next).unwrap().count(), 0, "everything in .next is gone");
+        assert_eq!(fs::read_to_string(outside.join("keep.txt")).unwrap(), "keep");
+        // a junction as the top-level target itself stays in place
+        let top = root.join("cache-link");
+        assert!(std::process::Command::new("cmd").args(["/c", "mklink", "/J"]).arg(&top).arg(&outside).output().is_ok_and(|o| o.status.success()));
+        let l = AtomicU64::new(0);
+        wipe_entry(&top, &l);
+        assert!(top.exists() && outside.join("keep.txt").exists());
+        let _ = fs::remove_dir(&top);
         let _ = fs::remove_dir_all(&root);
     }
 
