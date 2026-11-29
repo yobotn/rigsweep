@@ -1612,13 +1612,13 @@ fn wipe_child(path: &Path, left: &AtomicU64) -> bool {
     use std::os::windows::fs::FileTypeExt;
     let Ok(m) = fs::symlink_metadata(path) else { return false };
     let ft = m.file_type();
-    let res = if ft.is_symlink_dir() {
-        fs::remove_dir(path)
-    } else if ft.is_symlink_file() {
-        fs::remove_file(path)
-    } else {
+    if !ft.is_symlink() {
         return wipe_entry(path, left);
-    };
+    }
+    if m.permissions().readonly() {
+        unset_readonly_link(path, &m);
+    }
+    let res = if ft.is_symlink_dir() { fs::remove_dir(path) } else { fs::remove_file(path) };
     match res {
         Ok(()) => FILES.fetch_add(1, Ordering::Relaxed),
         Err(_) => left.fetch_add(1, Ordering::Relaxed),
@@ -1626,7 +1626,58 @@ fn wipe_child(path: &Path, left: &AtomicU64) -> bool {
     false
 }
 
+// CreateFileW flags and rights (std's OpenOptionsExt takes the raw values).
+const FILE_READ_ATTRIBUTES: u32 = 0x80;
+/// Also needed so the handle takes part in sharing checks (attribute-only handles don't).
+const FILE_LIST_DIRECTORY: u32 = 0x1;
+const FILE_WRITE_ATTRIBUTES: u32 = 0x100;
+const SHARE_READ_WRITE: u32 = 0x1 | 0x2;
+const SHARE_ALL: u32 = 0x1 | 0x2 | 0x4;
+const FLAG_BACKUP_SEMANTICS: u32 = 0x0200_0000;
+const FLAG_OPEN_REPARSE_POINT: u32 = 0x0020_0000;
+
+/// Hold `dir` open while it is listed and emptied. The handle is checked (not the path) to be a
+/// real folder, not a link or junction, and it shares no delete access, so while it is held
+/// nobody can rename `dir` or any folder above it, or swap it for a junction to somewhere else
+/// (the app runs as admin; a process running as the user must not be able to aim it at another
+/// folder between the check and the listing). `follow` opens through a link at `dir` itself:
+/// only for the top of a cleanup (a cache the user moved with a junction).
+fn pin_dir(dir: &Path, follow: bool) -> Option<fs::File> {
+    use std::os::windows::fs::OpenOptionsExt;
+    let flags = if follow { FLAG_BACKUP_SEMANTICS } else { FLAG_BACKUP_SEMANTICS | FLAG_OPEN_REPARSE_POINT };
+    let f = fs::OpenOptions::new().access_mode(FILE_LIST_DIRECTORY | FILE_READ_ATTRIBUTES).share_mode(SHARE_READ_WRITE).custom_flags(flags).open(dir).ok()?;
+    let m = f.metadata().ok()?;
+    (m.is_dir() && !is_reparse(&m)).then_some(f)
+}
+
+/// Clear the read-only flag on the link itself (fs::set_permissions would follow the link and
+/// change the file it points to).
+fn unset_readonly_link(path: &Path, m: &fs::Metadata) {
+    use std::os::windows::fs::OpenOptionsExt;
+    let Ok(f) = fs::OpenOptions::new()
+        .access_mode(FILE_READ_ATTRIBUTES | FILE_WRITE_ATTRIBUTES)
+        .share_mode(SHARE_ALL)
+        .custom_flags(FLAG_BACKUP_SEMANTICS | FLAG_OPEN_REPARSE_POINT)
+        .open(path)
+    else {
+        return;
+    };
+    if !f.metadata().is_ok_and(|h| h.file_type().is_symlink()) {
+        return;
+    }
+    let mut perm = m.permissions();
+    #[allow(clippy::permissions_set_readonly_false)]
+    perm.set_readonly(false);
+    let _ = f.set_permissions(perm);
+}
+
 fn wipe(dir: &Path, left: &AtomicU64) -> bool {
+    let Some(_pin) = pin_dir(dir, false) else {
+        if fs::symlink_metadata(dir).is_ok() {
+            left.fetch_add(1, Ordering::Relaxed);
+        }
+        return false;
+    };
     let Ok(rd) = fs::read_dir(dir) else { return false };
     for e in rd.flatten() {
         if hold() || wipe_child(&e.path(), left) {
@@ -1640,6 +1691,7 @@ fn wipe(dir: &Path, left: &AtomicU64) -> bool {
 /// node_modules holds thousands of small packages. Returns (files left in place, stopped).
 fn wipe_par(dir: &Path) -> (u64, bool) {
     let left = AtomicU64::new(0);
+    let Some(_pin) = pin_dir(dir, true) else { return (u64::from(dir.exists()), false) };
     let Ok(rd) = fs::read_dir(dir) else { return (0, false) };
     let entries: Vec<PathBuf> = rd.flatten().map(|e| e.path()).collect();
     let stopped = par_map(&entries, |p| hold() || wipe_child(p, &left)).into_iter().any(|s| s);
@@ -2254,6 +2306,7 @@ mod tests {
 
     #[test]
     fn links_inside_a_wiped_folder_go_but_their_targets_stay() {
+        let _g = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
         let root = tmp("links");
         let outside = root.join("outside");
         fs::create_dir_all(&outside).unwrap();
@@ -2275,6 +2328,54 @@ mod tests {
         wipe_entry(&top, &l);
         assert!(top.exists() && outside.join("keep.txt").exists());
         let _ = fs::remove_dir(&top);
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn a_pinned_folder_cant_be_swapped_and_a_junction_isnt_pinned() {
+        let root = tmp("pin");
+        let real = root.join("real");
+        let outside = root.join("outside");
+        fs::create_dir_all(real.join("sub")).unwrap();
+        fs::create_dir_all(&outside).unwrap();
+        {
+            let _pin = pin_dir(&real.join("sub"), false).expect("a real folder is pinned");
+            assert!(fs::rename(&real, root.join("moved")).is_err(), "a folder above a pinned one can't be renamed");
+            assert!(fs::rename(real.join("sub"), real.join("sub2")).is_err(), "the pinned folder can't be renamed");
+        }
+        let j = root.join("j");
+        assert!(std::process::Command::new("cmd").args(["/c", "mklink", "/J"]).arg(&j).arg(&outside).output().is_ok_and(|o| o.status.success()));
+        assert!(pin_dir(&j, false).is_none(), "a junction inside a cleanup is never listed");
+        assert!(pin_dir(&j, true).is_some(), "the top of a cleanup may be a junction");
+        let _ = fs::remove_dir(&j);
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn a_read_only_file_link_goes_and_its_target_keeps_read_only() {
+        let _g = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
+        let root = tmp("rolink");
+        let target = root.join("target.txt");
+        fs::create_dir_all(root.join("dir")).unwrap();
+        fs::write(&target, "keep").unwrap();
+        let mut ro = fs::metadata(&target).unwrap().permissions();
+        ro.set_readonly(true);
+        fs::set_permissions(&target, ro).unwrap();
+        let link = root.join("dir").join("link.txt");
+        // file symlinks need admin or Developer Mode: skip where they can't be made
+        if std::os::windows::fs::symlink_file(&target, &link).is_ok() {
+            let _ = std::process::Command::new("attrib").args(["+R", "/L"]).arg(&link).output();
+            let l = AtomicU64::new(0);
+            wipe(&root.join("dir"), &l);
+            assert_eq!(l.into_inner(), 0);
+            assert!(fs::symlink_metadata(&link).is_err(), "the link is gone");
+            assert!(fs::metadata(&target).unwrap().permissions().readonly(), "the target wasn't touched");
+            assert_eq!(fs::read_to_string(&target).unwrap(), "keep");
+        }
+        let mut rw = fs::metadata(&target).unwrap().permissions();
+        #[allow(clippy::permissions_set_readonly_false)]
+        rw.set_readonly(false);
+        let _ = fs::set_permissions(&target, rw);
         let _ = fs::remove_dir_all(&root);
     }
 
