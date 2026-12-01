@@ -52,6 +52,10 @@ Lo que hace cada aplicación en la tarjeta gráfica y la NPU, con los mismos con
 
 Tráfico por adaptador, qué aplicación tiene cada conexión o puerto de escucha, y una búsqueda que te dice quién usa el puerto 3000 o un archivo o carpeta bloqueados.
 
+### Red de desarrollo
+
+Abre tu servidor de desarrollo en el teléfono: la dirección que hay que escribir y qué lo impide, desde un servidor que escucha solo en localhost hasta el Firewall de Windows y allowedDevOrigins de Next.js. Abre un puerto en redes privadas que se vuelve a cerrar solo.
+
 ### Procesos e inicio
 
 CPU, RAM y disco por proceso, los servicios dentro de cada svchost.exe, y los servicios y tareas de inicio automático que el Administrador de tareas nunca muestra.

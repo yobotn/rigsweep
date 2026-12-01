@@ -242,7 +242,32 @@
       { pid: 9876, name: "Code.exe", listening: [], udp: [], established: 14, tcp: 14, remotes: [{ host: "140.82.112.21", count: 6 }, { host: "13.107.42.18", count: 4 }] },
       { pid: 13990, name: "ollama.exe", listening: [11434], udp: [], established: 0, tcp: 1, remotes: [] },
       { pid: 19876, name: "python.exe", listening: [8000], udp: [], established: 1, tcp: 2, remotes: [] }] },
-    get_port_owner: [{ pid: 11408, name: "node.exe", cmd: "node C:\\Users\\dev\\code\\dashboard\\node_modules\\next\\dist\\bin\\next dev", proto: "tcp", states: ["LISTEN"] }],
+    devnet_state: {
+      error: "",
+      addrs: [
+        { ip: "192.168.1.23", iface: "Wi-Fi", kind: "wifi", gateway: true },
+        { ip: "100.101.102.103", iface: "Tailscale", kind: "tailscale", gateway: false },
+        { ip: "172.21.64.1", iface: "vEthernet (WSL)", kind: "virtual", gateway: false }],
+      servers: [
+        { port: 3000, pid: 11408, name: "node.exe", bind: "all", addrs: ["::"], framework: "next", project: "C:\\Users\\dev\\code\\dashboard", dev: true },
+        { port: 5173, pid: 15032, name: "node.exe", bind: "loopback", addrs: ["::1"], framework: "vite", project: "C:\\Users\\dev\\code\\shop-web", dev: true },
+        { port: 8000, pid: 19876, name: "python.exe", bind: "loopback", addrs: ["127.0.0.1"], framework: "django", project: "C:\\Users\\dev\\code\\api", dev: true },
+        { port: 11434, pid: 13990, name: "ollama.exe", bind: "loopback", addrs: ["127.0.0.1"], framework: "", project: "", dev: false }],
+      rules: [{ name: "RigSweep-LAN-TCP-8080", port: 8080, opened: 0, expires: Math.floor(Date.now() / 1000) + 2700, pid: 0, pid_start: 0, label: "node.exe · storybook", until: "1h" }],
+      changes: [],
+    },
+    devnet_check: {
+      port: 3000, exe: "C:\\Program Files\\nodejs\\node.exe", bind_fix: "next dev -H 0.0.0.0", next_origins: "missing",
+      env_localhost: ["NEXTAUTH_URL (.env.local)", "NEXT_PUBLIC_SITE_URL (.env)"], scripts_localhost: [], firewall: null,
+      server: { port: 3000, pid: 11408, name: "node.exe", bind: "all", addrs: ["::"], framework: "next", project: "C:\\Users\\dev\\code\\dashboard", dev: true },
+      addrs: [{ ip: "192.168.1.23", iface: "Wi-Fi", kind: "wifi", gateway: true }, { ip: "100.101.102.103", iface: "Tailscale", kind: "tailscale", gateway: false }],
+    },
+    devnet_firewall: {
+      error: "", profiles: [{ alias: "Wi-Fi", name: "Home-5G", category: "private" }], fw_on: { domain: true, private: true, public: true },
+      allow: [], blocks: [{ name: "node.exe", profiles: ["private", "public"], app: "C:\\Program Files\\nodejs\\node.exe", ports: "*", ours: false }],
+      verdict: { domain: "closed", private: "blocked", public: "blocked" },
+    },
+    get_port_owner: [{ pid: 11408, name: "node.exe", cmd:"node C:\\Users\\dev\\code\\dashboard\\node_modules\\next\\dist\\bin\\next dev", proto: "tcp", states: ["LISTEN"] }],
     finders_orphan_programs: [
       { kind: "dead_entry", name: "OldVPN Client 3.2", publisher: "OldVPN Inc.", version: "3.2", reg_key: "HKLM\\SOFTWARE\\...\\OldVPN", missing_file: "C:\\Program Files\\OldVPN\\uninst.exe", estimated_kb: 0, path: "", bytes: 0, modified: 0, has_exe: false },
       { kind: "leftover_folder", name: "PhotoTool", publisher: "", reg_key: "", missing_file: "", path: "C:\\Program Files\\PhotoTool", bytes: 412 * 1048576, modified: 1690000000, has_exe: false },

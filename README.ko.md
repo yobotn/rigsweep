@@ -183,6 +183,12 @@ CPU-Z, GPU-Z, CrystalDiskInfo, CrystalDiskMark를 열어 확인하던 기본 정
 
 <img src="docs/screenshots/network.png" alt="네트워크" width="860">
 
+### 개발 네트워크: 휴대폰에서 개발 서버 열기
+- 🌐 **입력할 주소**: Wi-Fi 또는 이더넷 주소를 먼저, 그다음 Tailscale 주소를 보여 줍니다. WSL, Hyper-V, Docker 어댑터는 다른 기기에서 접근할 수 없으므로 제외합니다.
+- 🔍 **무엇이 막고 있는지 단계별로**: localhost에서만 수신 대기하는 서버(Next.js, Vite, Astro, Django, Flask 등에서 이를 해결하는 플래그와 함께), Windows 방화벽(규칙 없음, Windows의 "액세스 허용" 창에서 취소를 눌러 남은 차단 규칙, 공용으로 설정된 네트워크), Next.js `allowedDevOrigins`, localhost에 고정된 `package.json` 스크립트, localhost를 가리키는 `.env` 키(이름만 읽고 값은 절대 읽지 않음).
+- 🛡️ **스스로 닫히는 포트**: TCP 포트 하나를 개인 네트워크에서만, 로컬 네트워크의 기기에만 엽니다. 1시간 또는 8시간 뒤에, 또는 서버가 멈추면 닫힙니다. 차단 규칙 끄기와 네트워크를 개인으로 설정하기는 별도 단계이며, 각각 확인을 거치고 되돌릴 수 있습니다.
+- 🤖 **프로젝트 수정은 AI에게**: **AI용으로 복사**(또는 `lan_check` MCP 도구)로 코딩 에이전트에 단계를 전달합니다. RigSweep은 프로젝트를 편집하지 않으며, MCP로 방화벽을 바꾸지도 않습니다.
+
 ### 찾기: 남은 찌꺼기와 한 번 더 볼 만한 파일
 공간이 어디로 갔는지, 그리고 검토할 목록 세 가지가 있습니다. 직접 고른 것만 제거됩니다.
 
@@ -201,14 +207,14 @@ CPU-Z, GPU-Z, CrystalDiskInfo, CrystalDiskMark를 열어 확인하던 기본 정
 - 📡 **모니터**: 프로세스별 GPU 및 VRAM, AI 작업량, 네트워크, 온도, 디스크 상태 알림을 따로 끌 수 있습니다. 꺼 둔 모니터는 전혀 수집하지 않으므로 CPU를 쓰지 않습니다.
 
 ### AI 에이전트와 스크립트용
-- ⌨️ **관리자 권한이 필요 없는** 헤드리스 명령: `rigsweep --disk-report --json`, `rigsweep --disk-clean --safe [--dry-run] --json`, `rigsweep --port 3000 --json`.
-- 🔌 **MCP 서버**: `rigsweep --mcp`는 Claude Code, Cursor, Codex에 `drive_space`, `disk_report`, `free_disk_space`(따로 지정하지 않으면 시험 실행) 및 `port_owner`, 그리고 `report_cleanup`(RigSweep이 확인을 맡긴 폴더를 에이전트가 제거하면 경로를 알려 주고, RigSweep은 사라졌는지 확인한 뒤 직접 잰 크기를 기록합니다) 도구를 제공합니다. Claude Code에서는 `claude mcp add rigsweep -- "C:\Program Files\RigSweep\rigsweep.exe" --mcp`. Claude Desktop에서는 [최신 릴리스](https://github.com/yobotn/rigsweep/releases/latest)의 `rigsweep-<버전>.mcpb`를 설치하세요. [MCP Registry](https://registry.modelcontextprotocol.io/)에도 `io.github.yobotn/rigsweep`(으)로 등록되어 있습니다.
+- ⌨️ **관리자 권한이 필요 없는** 헤드리스 명령: `rigsweep --disk-report --json`, `rigsweep --disk-clean --safe [--dry-run] --json`, `rigsweep --port 3000 --json`, `rigsweep --lan 3000 --json`.
+- 🔌 **MCP 서버**: `rigsweep --mcp`는 Claude Code, Cursor, Codex에 `drive_space`, `disk_report`, `free_disk_space`(따로 지정하지 않으면 시험 실행), `port_owner`, `lan_check`(휴대폰에서 개발 서버가 열리지 않는 이유 확인, 읽기 전용), 그리고 `report_cleanup`(RigSweep이 확인을 맡긴 폴더를 에이전트가 제거하면 경로를 알려 주고, RigSweep은 사라졌는지 확인한 뒤 직접 잰 크기를 기록합니다) 도구를 제공합니다. Claude Code에서는 `claude mcp add rigsweep -- "C:\Program Files\RigSweep\rigsweep.exe" --mcp`. Claude Desktop에서는 [최신 릴리스](https://github.com/yobotn/rigsweep/releases/latest)의 `rigsweep-<버전>.mcpb`를 설치하세요. [MCP Registry](https://registry.modelcontextprotocol.io/)에도 `io.github.yobotn/rigsweep`(으)로 등록되어 있습니다.
 - 📖 전체 참조 문서: [rigsweep.com/cli](https://rigsweep.com/cli/).
 
 ### 업데이트는 원할 때만
 **🛠️ 설정 → 🔄 업데이트**에는 **지금 확인** 단추와, 선택 사항인 *자동으로 업데이트 확인*(시작할 때, 이후 하루에 한 번)이 있으며 이 옵션은 **기본적으로 꺼져 있습니다**. 새 버전이 나오면 사이드바에 릴리스 정보와 함께 단추가 나타납니다. **설치 후 다시 시작**을 클릭하기 전에는 아무것도 설치되지 않으며, 다운로드한 파일이 RigSweep의 키로 서명된 경우에만 설치됩니다. 시스템 조정, 백업, 설정은 그대로 유지됩니다. 확인할 때 정확히 무엇을 하는지는 [개인정보 처리방침](#-개인정보-처리방침)을 참조하세요.
 
-### 12개 언어
+### 11개 언어
 UI는 **English, Deutsch, Español, Français, Italiano, Português (Brasil), Русский, 日本語, 한국어, 简体中文, العربية**을 지원하며(사이드바에서 전환), 설치 프로그램과 Chrome 확장 프로그램도 마찬가지입니다. 각 언어는 단어 그대로 번역하지 않고 해당 언어의 공식 Windows 용어(작업 관리자, 서비스, 작업 스케줄러…)로 현지화했습니다. 어색한 표현을 발견하셨나요? `ui/locales/<code>.js`(앱), `docs/locales/<code>.js`(홈페이지) 또는 `README.<code>.md`에 이슈나 PR을 올려 주세요.
 
 ---

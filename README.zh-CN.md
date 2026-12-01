@@ -183,6 +183,12 @@ Python 和 Java 也会运行普通的桌面应用，因此对于这两者，只�
 
 <img src="docs/screenshots/network.png" alt="网络" width="860">
 
+### 开发网络：在手机上打开开发服务器
+- 🌐 **要输入的地址**：先列出 Wi-Fi 或以太网地址，再列出 Tailscale。WSL、Hyper-V 和 Docker 适配器不列出，因为其他设备访问不到它们。
+- 🔍 **逐项找出障碍**：只在 localhost 上监听的服务器（附上 Next.js、Vite、Astro、Django、Flask 等对应的修复参数）、Windows 防火墙（没有规则、在 Windows 的“允许访问”提示中点了取消而留下的阻止规则，或网络被设为公用）、Next.js 的 `allowedDevOrigins`、固定为 localhost 的 `package.json` 脚本，以及指向 localhost 的 `.env` 键（只读名称，绝不读取值）。
+- 🛡️ **会自动关闭的端口**：只开放一个 TCP 端口，仅限专用网络，仅限本地网络中的设备。1 或 8 小时后，或服务器停止时，端口会自动关闭。关闭阻止规则、把网络设为专用是单独的步骤，每一步都要确认，也都可以撤消。
+- 🤖 **项目修改交给你的 AI**：**复制给 AI**（或 `lan_check` MCP 工具）把步骤交给你的编程代理。RigSweep 从不修改你的项目，也绝不通过 MCP 更改防火墙。
+
 ### 查找：残留项和值得再看一眼的文件
 看看空间都去哪了，外加三份待检查的列表。只会删除你选中的内容。
 
@@ -201,8 +207,8 @@ Python 和 Java 也会运行普通的桌面应用，因此对于这两者，只�
 - 📡 **监视器**：可以分别关闭按进程的 GPU 和显存、AI 负载、网络、温度和磁盘健康警报。关闭的监视器从不采样，因此不占用 CPU。
 
 ### 给 AI 智能体和脚本用
-- ⌨️ **无界面命令**，**无需管理员权限**：`rigsweep --disk-report --json`、`rigsweep --disk-clean --safe [--dry-run] --json` 和 `rigsweep --port 3000 --json`。
-- 🔌 **MCP 服务器**：`rigsweep --mcp` 为 Claude Code、Cursor 或 Codex 提供 `drive_space`、`disk_report`、`free_disk_space`（除非另行指定，否则只做演练）和 `port_owner`，以及 `report_cleanup`（代理删除了 RigSweep 请它检查的文件夹后，告诉 RigSweep 路径，RigSweep 确认它们已不存在，再按自己测得的大小计入） 这几个工具。在 Claude Code 中：`claude mcp add rigsweep -- "C:\Program Files\RigSweep\rigsweep.exe" --mcp`。 Claude Desktop：从[最新版本](https://github.com/yobotn/rigsweep/releases/latest)安装 `rigsweep-<版本>.mcpb`。它也以 `io.github.yobotn/rigsweep` 收录在 [MCP Registry](https://registry.modelcontextprotocol.io/) 中。
+- ⌨️ **无界面命令**，**无需管理员权限**：`rigsweep --disk-report --json`、`rigsweep --disk-clean --safe [--dry-run] --json`、`rigsweep --port 3000 --json` 和 `rigsweep --lan 3000 --json`。
+- 🔌 **MCP 服务器**：`rigsweep --mcp` 为 Claude Code、Cursor 或 Codex 提供 `drive_space`、`disk_report`、`free_disk_space`（除非另行指定，否则只做演练）、`port_owner` 和 `lan_check`（查明手机为何打不开你的开发服务器；只读），以及 `report_cleanup`（代理删除了 RigSweep 请它检查的文件夹后，告诉 RigSweep 路径，RigSweep 确认它们已不存在，再按自己测得的大小计入） 这几个工具。在 Claude Code 中：`claude mcp add rigsweep -- "C:\Program Files\RigSweep\rigsweep.exe" --mcp`。 Claude Desktop：从[最新版本](https://github.com/yobotn/rigsweep/releases/latest)安装 `rigsweep-<版本>.mcpb`。它也以 `io.github.yobotn/rigsweep` 收录在 [MCP Registry](https://registry.modelcontextprotocol.io/) 中。
 - 📖 完整参考：[rigsweep.com/cli](https://rigsweep.com/cli/)。
 
 ### 更新由你决定

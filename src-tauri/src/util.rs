@@ -43,9 +43,19 @@ pub fn powershell(script: &str) -> Result<String> {
     )
 }
 
-/// Quote a string for a single-quoted PowerShell literal.
+/// Quote a string for a single-quoted PowerShell literal. PowerShell also ends such a literal at the
+/// typographic quotes U+2018..U+201B, so each of those is doubled too (a doubled one stands for itself).
 pub fn ps_quote(s: &str) -> String {
-    format!("'{}'", s.replace('\'', "''"))
+    let mut out = String::with_capacity(s.len() + 2);
+    out.push('\'');
+    for c in s.chars() {
+        if matches!(c, '\'' | '\u{2018}' | '\u{2019}' | '\u{201A}' | '\u{201B}') {
+            out.push(c);
+        }
+        out.push(c);
+    }
+    out.push('\'');
+    out
 }
 
 /// Console tools may emit UTF-16 (schtasks /XML with a BOM; wsl.exe without one) or OEM/UTF-8 text.

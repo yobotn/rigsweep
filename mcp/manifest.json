@@ -3,7 +3,7 @@
   "name": "rigsweep",
   "display_name": "RigSweep",
   "version": "0.0.0",
-  "description": "Frees disk space on Windows developer PCs: drive space, a disk report, safe cache cleanup and who holds a port.",
+  "description": "Frees disk space on Windows developer PCs: drive space, a disk report, safe cache cleanup, who holds a port, and why a phone can't open your dev server.",
   "long_description": "RigSweep's MCP server lets an agent see what takes disk space on a Windows developer PC (package and tool caches, old build and dependency folders, git worktrees left by agents, Docker/WSL disks) and empty only the caches that rebuild themselves. Cleaning is a dry run unless the agent passes dry_run=false. No administrator rights needed. The full RigSweep desktop app (leftover dev servers and agent CLIs, reversible tweaks) is at https://rigsweep.com.",
   "author": { "name": "yobotn", "url": "https://github.com/yobotn" },
   "homepage": "https://rigsweep.com/",
@@ -23,6 +23,7 @@
     { "name": "disk_report", "description": "What takes disk space: caches, old build and dependency folders, agent worktrees, Docker/WSL disks. Read-only." },
     { "name": "free_disk_space", "description": "Empty only caches that rebuild themselves. A dry run unless dry_run=false." },
     { "name": "port_owner", "description": "Which processes hold a local TCP/UDP port, with PID and command line." },
+    { "name": "lan_check", "description": "Why another device can't open a dev server on this PC: address, localhost-only listening, Windows Firewall, Next.js allowedDevOrigins, .env keys on localhost. Read-only." },
     { "name": "report_cleanup", "description": "Tell RigSweep which folders it handed you that you deleted. Paths only: it verifies they are gone and counts its own measured size." }
   ],
   "compatibility": { "platforms": ["win32"] }

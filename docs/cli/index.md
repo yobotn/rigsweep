@@ -22,12 +22,13 @@ These print to the terminal they were started from, or to a file or pipe, and ne
 - `rigsweep.exe --disk-clean --safe --dry-run [--json]`: lists the caches that rebuild themselves (npm, pip, temp files older than a week, Windows Update downloads…) and how much emptying them would free.
 - `rigsweep.exe --disk-clean --safe [--json]`: empties exactly that list and reports the space freed and the system drive's free space before and after. Projects, worktrees, the Recycle Bin, virtual disks and caches that are slow to download again are never touched from the command line; clean those in the app, where each step is confirmed.
 - `rigsweep.exe --port 3000 [--json]`: which processes hold a local port, with PID and command line.
+- `rigsweep.exe --lan 3000 [--json]` (since 0.15.0): why a phone or another PC on the same network can't open the dev server on that port, as steps: the address to use, a server listening on localhost only, Windows Firewall (no rule, a Block rule, a Public network), Next.js `allowedDevOrigins`, `package.json` scripts pinned to localhost and `.env` keys on localhost (names only). Read-only: the firewall is changed in the app.
 - `rigsweep.exe --mcp`: a [Model Context Protocol](https://modelcontextprotocol.io/) server on stdin / stdout (see below).
 - `rigsweep.exe --help` and `--version` (since 0.12.1): the command list and the installed version. Exit codes: 0 ok, 2 bad usage.
 
 ## MCP server for AI agents
 
-`rigsweep.exe --mcp` lets an agent such as Claude Code, Cursor or Codex check disk space and free it on its own. Tools: `drive_space`, `disk_report`, `free_disk_space` (a dry run unless `dry_run` is `false`; only caches that rebuild themselves) and `port_owner`, plus `report_cleanup`: after an agent removed folders RigSweep asked it to check (git worktrees, program leftovers), it passes the paths, and RigSweep verifies each is gone and counts the size it measured itself, never a size the agent states. To add it to Claude Code:
+`rigsweep.exe --mcp` lets an agent such as Claude Code, Cursor or Codex check disk space and free it on its own. Tools: `drive_space`, `disk_report`, `free_disk_space` (a dry run unless `dry_run` is `false`; only caches that rebuild themselves), `port_owner` and `lan_check` (the `--lan` check, with steps the agent can carry out in the project; it never changes the firewall), plus `report_cleanup`: after an agent removed folders RigSweep asked it to check (git worktrees, program leftovers), it passes the paths, and RigSweep verifies each is gone and counts the size it measured itself, never a size the agent states. To add it to Claude Code:
 
 ```
 claude mcp add rigsweep -- "C:\Program Files\RigSweep\rigsweep.exe" --mcp

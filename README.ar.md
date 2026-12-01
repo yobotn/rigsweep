@@ -185,6 +185,12 @@
 
 <img src="docs/screenshots/network.png" alt="الشبكة" width="860">
 
+### شبكة التطوير: افتح خادم التطوير على هاتفك
+- 🌐 **العنوان الذي تكتبه**: عنوان Wi-Fi أو Ethernet أولًا، ثم Tailscale. تُستبعد محوّلات WSL وHyper-V وDocker، لأن أي جهاز آخر لا يستطيع الوصول إليها.
+- 🔍 **ما الذي يعترض الطريق، خطوة بخطوة**: خادم يستمع على localhost فقط (مع الخيار الذي يصلح ذلك في Next.js وVite وAstro وDjango وFlask وغيرها)، وجدار حماية Windows (لا توجد قاعدة، أو قاعدة حظر خلّفها النقر على «إلغاء» في نافذة Windows التي تطلب السماح بالوصول، أو شبكة مضبوطة على عامة)، و`allowedDevOrigins` في Next.js، وسكربتات `package.json` المثبّتة على localhost، ومفاتيح `.env` التي تشير إلى localhost (الأسماء فقط، ولا تُقرأ القيم أبدًا).
+- 🛡️ **منفذ يُغلق من تلقاء نفسه**: منفذ TCP واحد، على الشبكات الخاصة فقط، وللأجهزة على شبكتك المحلية فقط. يُغلق بعد ساعة واحدة أو 8 ساعات، أو عند توقف الخادم. تعطيل قاعدة حظر وضبط الشبكة على خاصة خطوتان منفصلتان، تتطلب كل منهما تأكيدًا ويمكن التراجع عنها.
+- 🤖 **إصلاحات المشروع يتولاها الذكاء الاصطناعي لديك**: يعطي **نسخ للذكاء الاصطناعي** (أو أداة MCP `lan_check`) وكيلَ البرمجة لديك الخطوات اللازمة. لا يعدّل RigSweep مشروعك أبدًا، ولا يغيّر جدار الحماية عبر MCP أبدًا.
+
 ### البحث: البقايا والملفات التي تستحق نظرة ثانية
 أين ذهبت مساحتك، وثلاث قوائم للمراجعة. لا يُزال شيء إلا ما تختاره.
 
@@ -203,8 +209,8 @@
 - 📡 **المراقبة**: يمكنك إيقاف GPU وذاكرة الفيديو لكل عملية، وحمل الذكاء الاصطناعي، والشبكة، ودرجات الحرارة، وتنبيهات صحة الأقراص. المراقبة المتوقفة لا تُقرأ أبدًا، فلا تستهلك أي CPU.
 
 ### لوكلاء الذكاء الاصطناعي والسكربتات
-- ⌨️ **أوامر بلا واجهة رسومية** **لا تحتاج إلى صلاحيات المسؤول**: `rigsweep --disk-report --json` و`rigsweep --disk-clean --safe [--dry-run] --json` و`rigsweep --port 3000 --json`.
-- 🔌 **خادم MCP**: يمنح `rigsweep --mcp` كلًّا من Claude Code وCursor وCodex الأدوات `drive_space` و`disk_report` و`free_disk_space` (تشغيل تجريبي ما لم يُطلب غير ذلك) و`port_owner`، إضافةً إلى `report_cleanup`: عندما يزيل الوكيل مجلدات طلب RigSweep فحصها، يذكر مساراتها، فيتحقق RigSweep من أنها لم تعد موجودة ويحتسب الحجم الذي قاسه بنفسه. في Claude Code: `claude mcp add rigsweep -- "C:\Program Files\RigSweep\rigsweep.exe" --mcp`. Claude Desktop: ثبّت `rigsweep-<الإصدار>.mcpb` من [أحدث إصدار](https://github.com/yobotn/rigsweep/releases/latest). وهو مُدرج أيضًا في [MCP Registry](https://registry.modelcontextprotocol.io/) باسم `io.github.yobotn/rigsweep`.
+- ⌨️ **أوامر بلا واجهة رسومية** **لا تحتاج إلى صلاحيات المسؤول**: `rigsweep --disk-report --json` و`rigsweep --disk-clean --safe [--dry-run] --json` و`rigsweep --port 3000 --json` و`rigsweep --lan 3000 --json`.
+- 🔌 **خادم MCP**: يمنح `rigsweep --mcp` كلًّا من Claude Code وCursor وCodex الأدوات `drive_space` و`disk_report` و`free_disk_space` (تشغيل تجريبي ما لم يُطلب غير ذلك) و`port_owner` و`lan_check` (لمعرفة سبب تعذّر فتح خادم التطوير من الهاتف؛ للقراءة فقط)، إضافةً إلى `report_cleanup`: عندما يزيل الوكيل مجلدات طلب RigSweep فحصها، يذكر مساراتها، فيتحقق RigSweep من أنها لم تعد موجودة ويحتسب الحجم الذي قاسه بنفسه. في Claude Code: `claude mcp add rigsweep -- "C:\Program Files\RigSweep\rigsweep.exe" --mcp`. Claude Desktop: ثبّت `rigsweep-<الإصدار>.mcpb` من [أحدث إصدار](https://github.com/yobotn/rigsweep/releases/latest). وهو مُدرج أيضًا في [MCP Registry](https://registry.modelcontextprotocol.io/) باسم `io.github.yobotn/rigsweep`.
 - 📖 المرجع الكامل: [rigsweep.com/cli](https://rigsweep.com/cli/).
 
 ### التحديثات باختيارك

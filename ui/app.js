@@ -386,7 +386,7 @@ setupIntros();
 
 // ---------- pages and their in-page tabs ----------
 // The sidebar has one entry per group; the pages of a group are tabs at the top of the content.
-const ALL_GROUPS = { home: ["dashboard", "impact"], clean: ["cleanup", "disk", "browser", "finders"], tune: ["tweaks", "processes", "startup", "flashes"], pc: ["hardware", "gpu", "network", "report"] };
+const ALL_GROUPS = { home: ["dashboard", "impact"], clean: ["cleanup", "disk", "browser", "finders"], tune: ["tweaks", "processes", "startup", "flashes"], pc: ["hardware", "gpu", "network", "devnet", "report"] };
 // pages only Pro shows, and pages that belong to a monitor someone switched off
 const PRO_PAGES = new Set(["processes", "network"]);
 const pageOn = (p) => !(prefs.mode === "simple" && PRO_PAGES.has(p)) && !(p === "gpu" && !prefs.mon_gpu && !prefs.mon_ai) && !(p === "network" && !prefs.mon_net) && !(p === "flashes" && !prefs.mon_flashes);
@@ -512,6 +512,7 @@ function showTab(name) {
   if (name === "hardware") loadHardware();
   if (name === "gpu") openGpu();
   if (name === "network") openNetwork();
+  if (name === "devnet") openDevnet();
   if (name === "finders") openFinders();
   if (name === "flashes") openFlashes();
   if (name === "history") loadHistory();
@@ -3330,6 +3331,196 @@ $("#btn-who-path").onclick = async (e) => {
   } catch {} finally { busy(e.target.closest("button"), false); }
 };
 
+// ---------- Dev network: open a dev server to the other devices on your network ----------
+// The check runs in two steps: the fast part (address, how it listens, project settings) at once, the
+// firewall (a couple of seconds of PowerShell) after. Only the firewall rows offer changes, each behind a
+// confirmation; project files are only read (the "Copy for your AI" prompt hands those fixes to the agent).
+const dn = { st: null, port: 0, check: null, fw: null, fwBusy: false };
+async function openDevnet() {
+  const gen = tabGen;
+  try { dn.st = await call("devnet_state", undefined, { quiet: true }); }
+  catch (e) { dn.st = { servers: [], addrs: [], rules: [], changes: [], error: String(e) }; }
+  if (gen !== tabGen) return;
+  renderDevnet();
+  if (dn.port) dnCheck(dn.port, true);
+}
+const dnBest = (addrs) => addrs.find((a) => a.kind !== "virtual");
+const dnFolder = (p) => (p ? p.split(/[\\/]/).filter(Boolean).pop() : "");
+const dnCopyBtn = (text) => `<button class="small ghost" data-icon="copy" data-dn-copy="${esc(text)}">${esc(t("dn.copy"))}</button>`;
+function dnRow(st, title, body = "") {
+  const ic = { ok: "circle-check", bad: "octagon-x", warn: "triangle-alert", info: "info" }[st];
+  return `<li class="dn-row ${st}">${st === "wait" ? `<span class="spinner" aria-hidden="true"></span>` : icon(ic)}<div><b>${esc(title)}</b>${body ? `<div class="dn-body">${body}</div>` : ""}</div></li>`;
+}
+function dnUntil(r) {
+  if (r.until === "exit") return t("dn.until.exit", { name: r.label || "?" });
+  if (r.expires) return t("dn.until.in", { d: fmtDur(Math.max(60, r.expires - Date.now() / 1000)) });
+  return t("dn.until.keep");
+}
+function renderDevnet() {
+  const s = dn.st;
+  if (!s) return;
+  $("#dn-table").setAttribute("aria-label", t("dn.servers"));
+  const shown = s.addrs.filter((a) => a.kind !== "virtual"), hidden = s.addrs.length - shown.length;
+  $("#dn-addrs").innerHTML = `<h2>${esc(t("dn.addrs"))}</h2>` + (shown.length
+    ? `<ul class="dn-addrs">${shown.map((a) => `<li><code class="dn-url">${esc(a.ip)}</code> <span class="badge">${esc(t("dn.kind." + a.kind))}</span>${a.iface.toLowerCase() === t("dn.kind." + a.kind).toLowerCase() ? "" : ` <span class="sub">${esc(a.iface)}</span>`}</li>`).join("")}</ul>`
+    : `<p class="sub">${esc(t("dn.noAddr"))}</p>`) + (hidden ? `<p class="sub">${esc(t("dn.addrsHidden", { n: hidden }))}</p>` : "");
+  const row = (v) => `<tr${v.port === dn.port ? ` class="sel"` : ""}><td class="num"><b>${v.port}</b></td>
+    <td><b>${esc(v.name)}</b>${v.framework ? ` <span class="badge serving">${esc(v.framework)}</span>` : ""}</td>
+    <td class="sub" title="${esc(v.project)}"><bdi dir="ltr">${esc(dnFolder(v.project)) || "–"}</bdi></td>
+    <td><span class="badge ${v.bind === "loopback" ? "orphan" : "active"}">${esc(t("dn.bind." + v.bind))}</span></td>
+    <td class="num"><button class="small ghost" data-icon="search" data-dn-check="${v.port}">${esc(t("dn.check"))}</button></td></tr>`;
+  const dev = s.servers.filter((v) => v.dev), other = s.servers.filter((v) => !v.dev);
+  keepFocus($("#dn-body"), () => {
+    $("#dn-body").innerHTML = dev.length ? dev.map(row).join("") : `<tr><td colspan="5" class="loading">${esc(t("dn.none"))}</td></tr>`;
+  });
+  const od = $("#dn-others");
+  od.hidden = !other.length;
+  od.querySelector("summary").textContent = t("dn.others", { n: other.length });
+  $("#dn-others-body").innerHTML = other.map(row).join("");
+  // the ports RigSweep opened, and when each closes
+  $("#dn-rules").innerHTML = `<h2>${esc(t("dn.rules"))}</h2>` + (s.error ? `<p class="warn-text">${esc(t("dn.fw.error"))}</p>` : "") + (s.rules.length
+    ? `<ul class="dn-list">${s.rules.map((r) => `<li class="dn-row info">${icon("shield")}<div><b>${esc(t("dn.rule", { p: r.port }))}</b>${r.label ? ` <span class="sub">${esc(r.label)}</span>` : ""}
+        <div class="dn-body">${esc(dnUntil(r))} <button class="small ghost" data-icon="x" data-dn-close="${esc(r.name)}" data-dn-port="${r.port}">${esc(t("dn.close"))}</button></div></div></li>`).join("")}</ul>`
+    : `<p class="sub">${esc(t("dn.rulesNone"))}</p>`);
+  const ch = $("#dn-changes");
+  ch.hidden = !s.changes.length;
+  ch.innerHTML = `<h2>${esc(t("dn.changes"))}</h2><ul class="dn-list">${s.changes.map((c, i) => `<li class="dn-row info">${icon(c.kind === "block" ? "ban" : "network")}<div>
+      <b>${esc(c.kind === "block" ? t("dn.ch.block", { name: c.name }) : t("dn.ch.profile", { name: c.network || c.alias }))}</b>
+      <div class="dn-body">${c.kind === "block" ? `<bdi dir="ltr" class="sub">${esc(c.app)}</bdi> ` : ""}<button class="small ghost" data-icon="history" data-dn-undo="${i}">${esc(t("dn.undo"))}</button></div></div></li>`).join("")}</ul>`;
+  renderDnCheck();
+}
+async function dnCheck(port, quietly) {
+  if (!(port > 0 && port < 65536)) return;
+  const first = dn.port !== port;
+  dn.port = port;
+  if (first) { dn.check = null; dn.fw = null; }
+  dn.fwBusy = true;
+  try { dn.check = await call("devnet_check", { port }); } catch { dn.fwBusy = false; return; }
+  if (dn.port !== port) return;
+  renderDevnet();
+  if (!quietly) $("#dn-check").scrollIntoView({ block: "nearest", behavior: "smooth" });
+  try { dn.fw = await call("devnet_firewall", { port }, { quiet: true }); }
+  catch (e) { dn.fw = { error: String(e), profiles: [], allow: [], blocks: [], verdict: {} }; }
+  if (dn.port !== port) return;
+  dn.fwBusy = false;
+  renderDnCheck();
+}
+function dnFwRow(c, best) {
+  if (dn.fwBusy && !dn.fw) return dnRow("wait", t("dn.fw.checking"));
+  const f = dn.fw;
+  if (!f) return "";
+  if (f.error) return dnRow("warn", t("dn.fw.error"), `<div class="mono-cut">${esc(f.error)}</div>`);
+  const prof = f.profiles.find((p) => p.alias === best?.iface) || f.profiles[0];
+  const cat = prof?.category || "private";
+  const v = f.verdict[cat] || "closed";
+  const net = prof ? `<p>${esc(t("dn.fw.net", { name: prof.name || prof.alias, cat: t("dn.cat." + cat) }))}</p>` : "";
+  const ours = dn.st?.rules.find((r) => r.port === c.port);
+  const names = [...new Set(f.allow.filter((r) => r.profiles.includes(cat)).map((r) => r.ours ? t("dn.rule", { p: c.port }) : r.name))];
+  if (v === "off") return dnRow("ok", t("dn.fw.off", { cat: t("dn.cat." + cat) }), net);
+  if (v === "allowed") {
+    return dnRow("ok", t("dn.fw.allowed"), net + `<p>${esc(t("dn.fw.byRule", { r: names.join(", ") }))}</p>`
+      + (ours ? `<p>${esc(dnUntil(ours))} <button class="small ghost" data-icon="x" data-dn-close="${esc(ours.name)}" data-dn-port="${ours.port}">${esc(t("dn.close"))}</button></p>` : ""));
+  }
+  if (v === "blocked") {
+    const bl = f.blocks.filter((r) => r.profiles.includes(cat));
+    return dnRow("bad", t("dn.fw.blocked"), net + `<p>${esc(t("dn.fw.blockedHint"))}</p><ul class="dn-rules">${bl.map((r) => `<li><b>${esc(r.name)}</b> <span class="sub">${esc(r.profiles.map((p) => t("dn.cat." + p)).join(", "))}</span></li>`).join("")}</ul>
+      <button class="small" data-icon="shield-check" data-dn-unblock="${c.port}">${esc(t("dn.unblock"))}</button>`);
+  }
+  if (cat === "public") {
+    return dnRow("bad", t("dn.fw.public"), net + `<p>${esc(t("dn.fw.publicHint"))}</p>
+      <button class="small" data-icon="network" data-dn-private="${esc(prof.alias)}" data-dn-net="${esc(prof.name)}">${esc(t("dn.private"))}</button>`);
+  }
+  return dnRow("bad", t("dn.fw.closed"), net + `<button class="small primary" data-icon="shield-check" data-dn-open="${c.port}">${esc(t("dn.open", { p: c.port }))}</button>`);
+}
+function renderDnCheck() {
+  const c = dn.check, box = $("#dn-check");
+  if (!c || c.port !== dn.port) { box.hidden = true; return; }
+  box.hidden = false;
+  const best = dnBest(c.addrs), s = c.server;
+  const url = best ? `http://${best.ip}:${c.port}` : "";
+  const rows = [];
+  if (!s) rows.push(dnRow("bad", t("dn.c.none", { p: c.port }), esc(t("dn.c.noneHint"))));
+  else {
+    const ts = c.addrs.find((a) => a.kind === "tailscale" && a !== best);
+    rows.push(best
+      ? dnRow("ok", t("dn.c.url"), `<p><code class="dn-url">${esc(url)}</code> ${dnCopyBtn(url)}</p>` + (ts ? `<p class="sub">${esc(t("dn.c.tailscale", { url: `http://${ts.ip}:${c.port}` }))}</p>` : ""))
+      : dnRow("bad", t("dn.noAddr")));
+    if (s.bind === "loopback") rows.push(dnRow("bad", t("dn.c.loopback"), `<p>${esc(t("dn.c.loopbackHint"))}</p>` + (c.bind_fix ? `<p><code>${esc(c.bind_fix)}</code> ${dnCopyBtn(c.bind_fix)}</p>` : "")));
+    else if (s.bind === "specific") rows.push(dnRow("warn", t("dn.c.specific", { a: s.addrs.join(", ") })));
+    else rows.push(dnRow("ok", t("dn.c.all")));
+    rows.push(dnFwRow(c, best));
+    const ip = best?.ip || "";
+    if (c.next_origins === "missing" || c.next_origins === "set") {
+      const snip = `allowedDevOrigins: ['${ip}'],`;
+      rows.push(dnRow("warn", t("dn.c.next"), `<p>${esc(t("dn.c.nextHint"))}</p><p><code>${esc(snip)}</code> ${dnCopyBtn(snip)}</p>`));
+    } else if (c.next_origins === "has_ip") rows.push(dnRow("ok", t("dn.c.nextOk")));
+    if (c.scripts_localhost.length) rows.push(dnRow("warn", t("dn.c.scripts"), `<p>${c.scripts_localhost.map((x) => `<code>${esc(x)}</code>`).join(" ")}</p><p>${esc(t("dn.c.scriptsHint"))}</p>`));
+    if (c.env_localhost.length) rows.push(dnRow("warn", t("dn.c.env"), `<p>${c.env_localhost.map((x) => `<code>${esc(x)}</code>`).join(" ")}</p><p>${esc(t("dn.c.envHint", { url: url || "http://…" }))}</p>`));
+  }
+  const who = s ? `${s.name}${s.framework ? ` · ${s.framework}` : ""}${s.project ? ` · ${s.project}` : ""}` : "";
+  keepFocus(box, () => {
+    box.innerHTML = `<header class="fd-head dn-head"><h2>${esc(t("dn.c.title", { p: c.port }))}</h2><span>
+        <button class="small ghost" data-icon="refresh-cw" data-dn-recheck="${c.port}">${esc(t("dn.recheck"))}</button>
+        ${s ? `<button class="small ghost" data-icon="bot" data-dn-ai="${c.port}">${esc(t("dn.ai"))}</button>` : ""}</span></header>
+      ${who ? `<p class="sub"><bdi dir="ltr">${esc(who)}</bdi></p>` : ""}<ul class="dn-list">${rows.join("")}</ul>`;
+  });
+}
+async function dnAfter(btn, fn, okMsg) {
+  busy(btn, true);
+  try { await fn(); if (okMsg) toast(okMsg, "ok"); } catch {} finally { busy(btn, false); }
+  dn.fw = null;
+  await openDevnet();
+}
+$("#dn-refresh").onclick = (e) => dnAfter(e.target.closest("button"), async () => {});
+$("#dn-port-go").onclick = () => dnCheck(Number($("#dn-port").value));
+$("#dn-port").addEventListener("keydown", (e) => { if (e.key === "Enter") dnCheck(Number(e.target.value)); });
+$("#tab-devnet").addEventListener("click", async (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  const d = b.dataset;
+  if (d.dnCheck) { $("#dn-port").value = d.dnCheck; dnCheck(Number(d.dnCheck)); }
+  else if (d.dnRecheck) { dn.fw = null; dnCheck(Number(d.dnRecheck)); }
+  else if (d.dnCopy) { await copyText(d.dnCopy); toast(t("dn.copied"), "ok"); }
+  else if (d.dnAi) {
+    busy(b, true);
+    try { await copyText(await call("devnet_ai_prompt", { port: Number(d.dnAi) })); toast(t("dn.aiCopied"), "ok"); } catch {} finally { busy(b, false); }
+  } else if (d.dnOpen) {
+    const port = Number(d.dnOpen), s = dn.check?.port === port ? dn.check.server : null;
+    const opts = [s && ["exit", t("dn.open.exit", { name: s.name })], ["1h", t("dn.open.1h")], ["8h", t("dn.open.8h")], ["keep", t("dn.open.keep")]].filter(Boolean);
+    const html = `<p>${esc(t("dn.open.body", { p: port }))}</p><fieldset class="dn-until"><legend>${esc(t("dn.open.until"))}</legend>
+      ${opts.map(([v, l], i) => `<label class="chk"><input type="radio" name="dn-until" value="${v}"${i ? "" : " checked"}> ${esc(l)}</label>`).join("")}</fieldset>
+      <p class="sub">${esc(t("dn.open.note"))}</p>`;
+    if (!(await modal(t("dn.open.title", { p: port }), html, { okText: t("dn.open.ok") }))) return;
+    const until = document.querySelector('#modal-body input[name="dn-until"]:checked')?.value || opts[0][0];
+    dnAfter(b, () => call("devnet_open", { port, until }), t("dn.opened", { p: port }));
+  } else if (d.dnClose) {
+    if (!(await modal(t("dn.closeConfirm", { p: d.dnPort }), `<p>${esc(t("dn.closeBody"))}</p>`, { okText: t("dn.close") }))) return;
+    dnAfter(b, () => call("devnet_close", { name: d.dnClose }), t("dn.closed", { p: d.dnPort }));
+  } else if (d.dnUnblock) {
+    const f = dn.fw, best = dnBest(dn.check?.addrs || []);
+    const cat = (f?.profiles.find((p) => p.alias === best?.iface) || f?.profiles[0])?.category || "public";
+    const bl = (f?.blocks || []).filter((r) => r.profiles.includes(cat));
+    if (!bl.length) return;
+    const html = `<p>${esc(t("dn.unblock.body"))}</p><ul>${bl.map((r) => `<li><b>${esc(r.name)}</b><div class="sub"><bdi dir="ltr">${esc(r.app || t("dn.anyApp"))}</bdi></div></li>`).join("")}</ul>`;
+    if (!(await modal(t("dn.unblock.title"), html, { okText: t("dn.unblock"), danger: true }))) return;
+    dnAfter(b, () => call("devnet_unblock", { port: dn.check?.port, rules: bl.map((r) => [r.name, r.app]) }), t("dn.unblocked"));
+  } else if (d.dnPrivate) {
+    const name = d.dnNet || d.dnPrivate;
+    const html = `<p>${esc(t("dn.private.body", { name }))}</p><p class="warn-text">${esc(t("dn.private.warn"))}</p>`;
+    if (!(await modal(t("dn.private.title", { name }), html, { okText: t("dn.private"), danger: true }))) return;
+    dnAfter(b, () => call("devnet_set_private", { alias: d.dnPrivate, network: d.dnNet || "" }), t("dn.privated", { name }));
+  } else if (d.dnUndo) {
+    const c = dn.st?.changes[Number(d.dnUndo)];
+    if (!c) return;
+    const title = c.kind === "block" ? t("dn.undo.block", { name: c.name }) : t("dn.undo.profile", { name: c.network || c.alias });
+    if (!(await modal(title, `<p>${esc(t(c.kind === "block" ? "dn.undo.blockBody" : "dn.undo.profileBody"))}</p>`, { okText: t("dn.undo") }))) return;
+    dnAfter(b, () => call("devnet_undo", { index: Number(d.dnUndo) }), t("dn.undone"));
+  }
+});
+listen("devnet-closed", (e) => {
+  toast(t("dn.closedAuto", { n: e.payload?.length || 1 }), "info");
+  if (currentTab === "devnet") { dn.fw = null; openDevnet(); }
+});
 // ---------- Find: programs without an uninstaller, old files, files worth a look ----------
 // Review lists only: nothing is removed without a click, files go to the Recycle Bin, and a
 // registry entry is backed up first. "Worth a look" never says "threat": Defender gives verdicts.

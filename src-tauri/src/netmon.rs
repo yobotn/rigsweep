@@ -204,7 +204,7 @@ fn fetch(get: impl Fn(Option<*mut core::ffi::c_void>, &mut u32) -> u32) -> Optio
 
 /// Every TCP socket (IPv4 + IPv6, any state) and every UDP socket, with its owning PID; no names yet.
 /// Row layouts are MIB_TCPROW_OWNER_PID / MIB_TCP6ROW_OWNER_PID / MIB_UDPROW_OWNER_PID / MIB_UDP6ROW_OWNER_PID.
-fn sockets() -> Vec<Conn> {
+pub(crate) fn sockets() -> Vec<Conn> {
     use windows::Win32::NetworkManagement::IpHelper::{
         GetExtendedTcpTable, GetExtendedUdpTable, TCP_TABLE_OWNER_PID_ALL, UDP_TABLE_OWNER_PID,
     };

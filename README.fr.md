@@ -183,6 +183,12 @@ Une fenêtre d'invite de commandes ou PowerShell s'ouvre, se referme un instant 
 
 <img src="docs/screenshots/network.png" alt="Réseau" width="860">
 
+### Réseau de dev : ouvrez votre serveur de dev sur votre téléphone
+- 🌐 **L'adresse à saisir** : d'abord votre adresse Wi-Fi ou Ethernet, puis Tailscale. Les cartes WSL, Hyper-V et Docker sont écartées, car aucun autre appareil ne peut les joindre.
+- 🔍 **Ce qui bloque, étape par étape** : un serveur qui n'écoute que sur localhost (avec l'option qui corrige cela pour Next.js, Vite, Astro, Django, Flask et d'autres), le Pare-feu Windows (aucune règle, une règle de blocage laissée par un clic sur Annuler dans l'invite « Autoriser l'accès » de Windows, ou un réseau défini comme réseau public), `allowedDevOrigins` de Next.js, les scripts `package.json` limités à localhost et les clés `.env` qui pointent vers localhost (les noms seulement, jamais les valeurs).
+- 🛡️ **Un port qui se ferme tout seul** : un seul port TCP, sur les réseaux privés uniquement, pour les appareils de votre réseau local uniquement. Il se ferme au bout de 1 ou 8 heures, ou quand le serveur s'arrête. Désactiver une règle de blocage ou passer un réseau en réseau privé sont des étapes distinctes, chacune confirmée et annulable.
+- 🤖 **Les corrections du projet passent par votre IA** : **Copier pour votre IA** (ou l'outil MCP `lan_check`) donne les étapes à votre agent de code. RigSweep ne modifie jamais votre projet et ne touche jamais au pare-feu via MCP.
+
 ### Recherche : restes et fichiers qui méritent un second regard
 Où est passé votre espace, et trois listes à passer en revue. Rien n'est supprimé sans que vous le choisissiez.
 
@@ -201,8 +207,8 @@ Dans **🛠️ Paramètres → Apparence et fonctions** :
 - 📡 **Surveillance** : désactivez GPU et VRAM par processus, Charge IA, Réseau, Températures ou Alertes d'état des disques. Une surveillance désactivée n'est jamais interrogée et ne coûte donc aucun CPU.
 
 ### Pour les agents IA et les scripts
-- ⌨️ **Commandes sans interface** qui ne demandent **aucun droit administrateur** : `rigsweep --disk-report --json`, `rigsweep --disk-clean --safe [--dry-run] --json` et `rigsweep --port 3000 --json`.
-- 🔌 **Serveur MCP** : `rigsweep --mcp` donne à Claude Code, Cursor ou Codex les outils `drive_space`, `disk_report`, `free_disk_space` (une simulation, sauf indication contraire) et `port_owner`, plus `report_cleanup` : quand l'agent a supprimé des dossiers que RigSweep lui a demandé de vérifier, il donne les chemins, et RigSweep vérifie qu'ils ont disparu et compte la taille qu'il a mesurée. Pour Claude Code : `claude mcp add rigsweep -- "C:\Program Files\RigSweep\rigsweep.exe" --mcp`. Claude Desktop : installez `rigsweep-<version>.mcpb` depuis la [dernière version](https://github.com/yobotn/rigsweep/releases/latest). Aussi dans le [MCP Registry](https://registry.modelcontextprotocol.io/) sous `io.github.yobotn/rigsweep`.
+- ⌨️ **Commandes sans interface** qui ne demandent **aucun droit administrateur** : `rigsweep --disk-report --json`, `rigsweep --disk-clean --safe [--dry-run] --json`, `rigsweep --port 3000 --json` et `rigsweep --lan 3000 --json`.
+- 🔌 **Serveur MCP** : `rigsweep --mcp` donne à Claude Code, Cursor ou Codex les outils `drive_space`, `disk_report`, `free_disk_space` (une simulation, sauf indication contraire), `port_owner` et `lan_check` (pourquoi un téléphone n'arrive pas à ouvrir votre serveur de dev ; lecture seule), plus `report_cleanup` : quand l'agent a supprimé des dossiers que RigSweep lui a demandé de vérifier, il donne les chemins, et RigSweep vérifie qu'ils ont disparu et compte la taille qu'il a mesurée. Pour Claude Code : `claude mcp add rigsweep -- "C:\Program Files\RigSweep\rigsweep.exe" --mcp`. Claude Desktop : installez `rigsweep-<version>.mcpb` depuis la [dernière version](https://github.com/yobotn/rigsweep/releases/latest). Aussi dans le [MCP Registry](https://registry.modelcontextprotocol.io/) sous `io.github.yobotn/rigsweep`.
 - 📖 Référence complète : [rigsweep.com/cli](https://rigsweep.com/cli/).
 
 ### Mises à jour, à vous de choisir

@@ -4,7 +4,7 @@
 
 - Download: https://github.com/yobotn/rigsweep/releases/latest (Windows 10 / 11, free, MIT)
 - Source: https://github.com/yobotn/rigsweep
-- Current version: 0.14.1
+- Current version: 0.15.0
 - For AI agents: https://rigsweep.com/llms.txt
 
 ## Why it exists
@@ -31,6 +31,7 @@ None of it was a virus or junk. It was the normal leftovers of working with AI a
 - **Updates, your choice**: Off by default. Check when you want, or turn on a daily check. Updates install only when you click, and only if they're signed.
 - **Browser Cleanup**: Empties caches for Chrome, Edge, Brave, Vivaldi, Opera and Firefox. Sign-ins, cookies, passwords and history are never touched.
 - **Dev Disk**: Deletes node_modules, .next, target and .venv in projects you stopped touching, cleans package, GPU shader and AI tool caches, removes git worktrees agents left behind, clears Windows leftovers (old temp files, update downloads, crash dumps) and shrinks Docker and WSL virtual disks. It shows how much free space you'll have before you click, and can clean the caches that rebuild themselves every week.
+- **Dev network**: Open your dev server on your phone: the address to type, and what is in the way, from a server listening on localhost only to Windows Firewall and Next.js allowedDevOrigins. Opens one port on Private networks that closes again on its own.
 - **Hardware**: Disk health, a disk speed test and your CPU, GPU, RAM and battery details in one tab, instead of four separate tools. No driver installed.
 - **GPU & AI**: What each app does on your graphics card and NPU, from the counters Task Manager uses, plus the AI runtimes running now (Ollama, LM Studio, llama.cpp, ComfyUI, PyTorch), their loaded models and the video memory they hold.
 - **Network**: Traffic per adapter, which app holds which connection or listening port, and a search that tells you who is using port 3000 or a locked file or folder.

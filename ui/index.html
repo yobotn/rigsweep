@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
@@ -248,6 +248,25 @@
       </table></div>
     </section>
 
+    <section id="tab-devnet" class="tab">
+      <header><h1 data-i18n="dn.title"></h1><button id="dn-refresh" class="ghost" data-icon="refresh-cw" data-i18n="common.refresh"></button></header>
+      <div class="intro"><p class="hint" data-i18n="dn.hint"></p></div>
+      <div class="card" id="dn-addrs"><span class="skel-bar"></span></div>
+      <div class="card flush">
+        <table class="tbl" id="dn-table">
+          <thead><tr><th class="num" data-i18n="dn.col.port"></th><th data-i18n="col.process"></th><th data-i18n="dn.col.project"></th><th data-i18n="dn.col.listens"></th><th></th></tr></thead>
+          <tbody id="dn-body"><tr><td colspan="5" class="loading"><span class="spinner"></span></td></tr></tbody>
+        </table>
+        <details id="dn-others" class="dn-others" hidden><summary></summary><table class="tbl"><tbody id="dn-others-body"></tbody></table></details>
+        <div class="who-row dn-port">
+          <label><span data-i18n="dn.otherPort"></span> <input id="dn-port" type="number" min="1" max="65535" placeholder="3000" /></label>
+          <button id="dn-port-go" class="ghost" data-icon="search" data-i18n="dn.check"></button>
+        </div>
+      </div>
+      <div class="card" id="dn-check" hidden></div>
+      <div class="card" id="dn-rules"></div>
+      <div class="card" id="dn-changes" hidden></div>
+    </section>
     <section id="tab-finders" class="tab">
       <header><h1 data-i18n="fd.title"></h1></header>
       <div class="intro"><p class="hint" data-i18n="fd.hint"></p></div>

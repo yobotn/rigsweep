@@ -52,6 +52,10 @@ Cosa fa ogni app sulla scheda video e sulla NPU, dagli stessi contatori di Gesti
 
 Traffico per scheda di rete, quale app tiene ogni connessione o porta in ascolto, e una ricerca che ti dice chi usa la porta 3000 o un file o una cartella bloccati.
 
+### Rete di sviluppo
+
+Apri il tuo server di sviluppo sul telefono: l'indirizzo da digitare e cosa lo blocca, da un server in ascolto solo su localhost a Windows Firewall e allowedDevOrigins di Next.js. Apre sulle reti private una porta che si richiude da sola.
+
 ### Processi e avvio
 
 CPU, RAM e disco per processo, i servizi in ogni svchost.exe, e i servizi e le attività ad avvio automatico che Gestione attività non mostra mai.

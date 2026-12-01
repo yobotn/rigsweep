@@ -183,6 +183,12 @@ CPU-Z、GPU-Z、CrystalDiskInfo、CrystalDiskMark を開いて確認していた
 
 <img src="docs/screenshots/network.png" alt="ネットワーク" width="860">
 
+### 開発ネットワーク: 開発サーバーをスマホで開く
+- 🌐 **入力するアドレス**: まず Wi-Fi か Ethernet のアドレス、次に Tailscale。WSL、Hyper-V、Docker のアダプターは、ほかのデバイスから届かないので除外します。
+- 🔍 **何が妨げているかを順に確認**: localhost でしか待ち受けていないサーバー (Next.js、Vite、Astro、Django、Flask などで直すためのフラグ付き)、Windows ファイアウォール (規則がない、Windows の「アクセスを許可する」画面でキャンセルを押したときに残ったブロックの規則がある、ネットワークがパブリックに設定されている)、Next.js の `allowedDevOrigins`、localhost に固定された `package.json` のスクリプト、localhost を指す `.env` のキー (名前だけを読み、値は読みません)。
+- 🛡️ **自動で閉じるポート**: TCP ポートを 1 つ、プライベート ネットワークでのみ、ローカル ネットワーク内のデバイスにだけ開きます。1 時間か 8 時間後、またはサーバーが止まると閉じます。ブロックの規則を無効にする操作とネットワークをプライベートにする操作は別の手順で、どちらも確認があり、元に戻せます。
+- 🤖 **プロジェクトの修正は AI に任せる**: **AI 用にコピー** (または MCP ツールの `lan_check`) で、コーディング エージェントに手順を渡せます。RigSweep がプロジェクトを編集することはなく、MCP 経由でファイアウォールを変更することもありません。
+
 ### 検索: 残りものと、もう一度見ておきたいファイル
 容量がどこに使われているかと、確認用の 3 つの一覧です。選んだもの以外は削除されません。
 
@@ -201,8 +207,8 @@ CPU-Z、GPU-Z、CrystalDiskInfo、CrystalDiskMark を開いて確認していた
 - 📡 **モニター**: プロセスごとの GPU と VRAM、AI ワークロード、ネットワーク、温度、ディスクの状態アラートを個別にオフにできます。オフにしたモニターは一切取得しないので、CPU を使いません。
 
 ### AI エージェントとスクリプト向け
-- ⌨️ **管理者権限が不要な**ヘッドレス コマンド: `rigsweep --disk-report --json`、`rigsweep --disk-clean --safe [--dry-run] --json`、`rigsweep --port 3000 --json`。
-- 🔌 **MCP サーバー**: `rigsweep --mcp` で、Claude Code、Cursor、Codex に `drive_space`、`disk_report`、`free_disk_space` (指定しない限りドライ ラン) と `port_owner`、さらに `report_cleanup` (RigSweep が確認を頼んだフォルダーをエージェントが削除したら、そのパスを伝えます。RigSweep は消えたことを確かめ、自分で測ったサイズを記録します) のツールを提供します。Claude Code の場合: `claude mcp add rigsweep -- "C:\Program Files\RigSweep\rigsweep.exe" --mcp`。 Claude Desktop では [最新リリース](https://github.com/yobotn/rigsweep/releases/latest) の `rigsweep-<バージョン>.mcpb` をインストールします。[MCP Registry](https://registry.modelcontextprotocol.io/) にも `io.github.yobotn/rigsweep` として登録されています。
+- ⌨️ **管理者権限が不要な**ヘッドレス コマンド: `rigsweep --disk-report --json`、`rigsweep --disk-clean --safe [--dry-run] --json`、`rigsweep --port 3000 --json`、`rigsweep --lan 3000 --json`。
+- 🔌 **MCP サーバー**: `rigsweep --mcp` で、Claude Code、Cursor、Codex に `drive_space`、`disk_report`、`free_disk_space` (指定しない限りドライ ラン)、`port_owner`、`lan_check` (スマホから開発サーバーを開けない理由を調べます。読み取り専用)、さらに `report_cleanup` (RigSweep が確認を頼んだフォルダーをエージェントが削除したら、そのパスを伝えます。RigSweep は消えたことを確かめ、自分で測ったサイズを記録します) のツールを提供します。Claude Code の場合: `claude mcp add rigsweep -- "C:\Program Files\RigSweep\rigsweep.exe" --mcp`。 Claude Desktop では [最新リリース](https://github.com/yobotn/rigsweep/releases/latest) の `rigsweep-<バージョン>.mcpb` をインストールします。[MCP Registry](https://registry.modelcontextprotocol.io/) にも `io.github.yobotn/rigsweep` として登録されています。
 - 📖 詳しいリファレンス: [rigsweep.com/cli](https://rigsweep.com/cli/)。
 
 ### 更新は自分で選択

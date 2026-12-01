@@ -183,6 +183,12 @@ Ein Eingabeaufforderungs- oder PowerShell-Fenster springt auf, ist einen Moment 
 
 <img src="docs/screenshots/network.png" alt="Netzwerk" width="860">
 
+### Dev-Netzwerk: Dev-Server auf dem Smartphone öffnen
+- 🌐 **Die Adresse zum Eintippen**: zuerst Ihre WLAN- oder Ethernet-Adresse, dann Tailscale. Adapter von WSL, Hyper-V und Docker bleiben außen vor, weil kein anderes Gerät sie erreicht.
+- 🔍 **Was im Weg steht, Schritt für Schritt**: ein Server, der nur auf localhost lauscht (mit dem Flag, das das bei Next.js, Vite, Astro, Django, Flask und anderen behebt), die Windows-Firewall (keine Regel, eine Blockierungsregel, die ein Klick auf „Abbrechen“ in der Windows-Abfrage „Zugriff zulassen“ hinterlassen hat, oder ein Netzwerk, das als öffentliches Netzwerk eingestuft ist), `allowedDevOrigins` in Next.js, `package.json`-Skripte, die auf localhost festgelegt sind, und `.env`-Schlüssel, die auf localhost zeigen (nur Namen, nie Werte).
+- 🛡️ **Ein Port, der sich selbst schließt**: ein TCP-Port, nur in privaten Netzwerken, nur für Geräte in Ihrem lokalen Netzwerk. Er schließt sich nach 1 oder 8 Stunden oder sobald der Server stoppt. Eine Blockierungsregel deaktivieren oder ein Netzwerk als privates Netzwerk einstufen sind eigene Schritte, jeweils mit Bestätigung und rückgängig zu machen.
+- 🤖 **Projektänderungen übernimmt Ihre KI**: **Für Ihre KI kopieren** (oder das MCP-Tool `lan_check`) gibt Ihrem Coding-Agent die Schritte. RigSweep bearbeitet nie Ihr Projekt und ändert die Firewall nie über MCP.
+
 ### Finden: Überbleibsel und Dateien, die einen zweiten Blick wert sind
 Wohin Ihr Speicherplatz verschwunden ist, und drei Listen zum Durchsehen. Entfernt wird nur, was Sie auswählen.
 
@@ -201,8 +207,8 @@ Unter **🛠️ Einstellungen → Darstellung & Funktionen**:
 - 📡 **Überwachung**: GPU und VRAM pro Prozess, KI-Auslastung, Netzwerk, Temperaturen und Warnungen zum Laufwerkszustand lassen sich einzeln abschalten. Was abgeschaltet ist, wird nie abgefragt und kostet keine CPU.
 
 ### Für KI-Agents und Skripte
-- ⌨️ **Headless-Befehle**, die **keine Adminrechte** brauchen: `rigsweep --disk-report --json`, `rigsweep --disk-clean --safe [--dry-run] --json` und `rigsweep --port 3000 --json`.
-- 🔌 **MCP-Server**: `rigsweep --mcp` gibt Claude Code, Cursor oder Codex die Tools `drive_space`, `disk_report`, `free_disk_space` (ein Probelauf, solange nichts anderes verlangt wird) und `port_owner`, dazu `report_cleanup`: Hat der Agent Ordner entfernt, die RigSweep ihn prüfen ließ, nennt er die Pfade, und RigSweep prüft, ob sie weg sind, und zählt die selbst gemessene Größe. Für Claude Code: `claude mcp add rigsweep -- "C:\Program Files\RigSweep\rigsweep.exe" --mcp`. Claude Desktop: `rigsweep-<Version>.mcpb` aus dem [neuesten Release](https://github.com/yobotn/rigsweep/releases/latest) installieren. Außerdem in der [MCP Registry](https://registry.modelcontextprotocol.io/) als `io.github.yobotn/rigsweep`.
+- ⌨️ **Headless-Befehle**, die **keine Adminrechte** brauchen: `rigsweep --disk-report --json`, `rigsweep --disk-clean --safe [--dry-run] --json`, `rigsweep --port 3000 --json` und `rigsweep --lan 3000 --json`.
+- 🔌 **MCP-Server**: `rigsweep --mcp` gibt Claude Code, Cursor oder Codex die Tools `drive_space`, `disk_report`, `free_disk_space` (ein Probelauf, solange nichts anderes verlangt wird), `port_owner` und `lan_check` (warum ein Smartphone Ihren Dev-Server nicht öffnen kann; nur lesend), dazu `report_cleanup`: Hat der Agent Ordner entfernt, die RigSweep ihn prüfen ließ, nennt er die Pfade, und RigSweep prüft, ob sie weg sind, und zählt die selbst gemessene Größe. Für Claude Code: `claude mcp add rigsweep -- "C:\Program Files\RigSweep\rigsweep.exe" --mcp`. Claude Desktop: `rigsweep-<Version>.mcpb` aus dem [neuesten Release](https://github.com/yobotn/rigsweep/releases/latest) installieren. Außerdem in der [MCP Registry](https://registry.modelcontextprotocol.io/) als `io.github.yobotn/rigsweep`.
 - 📖 Vollständige Referenz: [rigsweep.com/cli](https://rigsweep.com/cli/).
 
 ### Updates nach Ihrer Wahl

@@ -69,4 +69,7 @@
   ; Harmless if the exclusion was never added.
   nsExec::ExecToLog 'powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "Remove-MpPreference -ExclusionPath $\'$INSTDIR$\' -ErrorAction SilentlyContinue"'
   Pop $0
+  ; Ports opened on the Dev network page (RigSweep's own firewall group). Harmless if there are none.
+  nsExec::ExecToLog 'powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "Remove-NetFirewallRule -Group RigSweep -ErrorAction SilentlyContinue"'
+  Pop $0
 !macroend

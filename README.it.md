@@ -183,6 +183,12 @@ Una finestra del Prompt dei comandi o di PowerShell compare, si chiude un attimo
 
 <img src="docs/screenshots/network.png" alt="Rete" width="860">
 
+### Rete di sviluppo: apri il server di sviluppo sul telefono
+- 🌐 **L'indirizzo da digitare**: prima quello Wi-Fi o Ethernet, poi Tailscale. Le schede di rete di WSL, Hyper-V e Docker vengono escluse, perché nessun altro dispositivo può raggiungerle.
+- 🔍 **Cosa lo blocca, passo per passo**: un server in ascolto solo su localhost (con il flag che lo risolve per Next.js, Vite, Astro, Django, Flask e altri), Windows Firewall (nessuna regola, una regola di blocco lasciata da un clic su Annulla nella richiesta «Consenti accesso» di Windows, o una rete impostata come rete pubblica), `allowedDevOrigins` di Next.js, script di `package.json` vincolati a localhost e chiavi `.env` che puntano a localhost (solo i nomi, mai i valori).
+- 🛡️ **Una porta che si chiude da sola**: una sola porta TCP, solo su reti private, solo per i dispositivi della tua rete locale. Si chiude dopo 1 o 8 ore o quando il server si ferma. Disattivare una regola di blocco o impostare una rete come rete privata sono passaggi separati, ciascuno confermato e annullabile.
+- 🤖 **Le correzioni al progetto le fa la tua IA**: **Copia per la tua IA** (o lo strumento MCP `lan_check`) passa i passaggi al tuo agente di programmazione. RigSweep non modifica mai il tuo progetto e non cambia mai il firewall tramite MCP.
+
 ### Trova: avanzi e file che meritano un secondo sguardo
 Dove è finito il tuo spazio, e tre elenchi da controllare. Non viene rimosso nulla che tu non abbia scelto.
 
@@ -201,8 +207,8 @@ In **🛠️ Impostazioni → Aspetto e funzioni**:
 - 📡 **Monitor**: disattiva GPU e VRAM per processo, Carico IA, Rete, Temperature o Avvisi sullo stato dei dischi. Un monitor disattivato non viene mai letto, quindi non consuma CPU.
 
 ### Per agenti IA e script
-- ⌨️ **Comandi headless** che **non richiedono diritti di amministratore**: `rigsweep --disk-report --json`, `rigsweep --disk-clean --safe [--dry-run] --json` e `rigsweep --port 3000 --json`.
-- 🔌 **Server MCP**: `rigsweep --mcp` mette a disposizione di Claude Code, Cursor o Codex gli strumenti `drive_space`, `disk_report`, `free_disk_space` (una simulazione, salvo indicazione contraria) e `port_owner`, più `report_cleanup`: quando l'agente rimuove cartelle che RigSweep gli ha chiesto di verificare, indica i percorsi e RigSweep controlla che non ci siano più e conta la dimensione che ha misurato. Per Claude Code: `claude mcp add rigsweep -- "C:\Program Files\RigSweep\rigsweep.exe" --mcp`. Claude Desktop: installa `rigsweep-<versione>.mcpb` dall'[ultima release](https://github.com/yobotn/rigsweep/releases/latest). È anche nel [MCP Registry](https://registry.modelcontextprotocol.io/) come `io.github.yobotn/rigsweep`.
+- ⌨️ **Comandi headless** che **non richiedono diritti di amministratore**: `rigsweep --disk-report --json`, `rigsweep --disk-clean --safe [--dry-run] --json`, `rigsweep --port 3000 --json` e `rigsweep --lan 3000 --json`.
+- 🔌 **Server MCP**: `rigsweep --mcp` mette a disposizione di Claude Code, Cursor o Codex gli strumenti `drive_space`, `disk_report`, `free_disk_space` (una simulazione, salvo indicazione contraria), `port_owner` e `lan_check` (perché un telefono non riesce ad aprire il tuo server di sviluppo; sola lettura), più `report_cleanup`: quando l'agente rimuove cartelle che RigSweep gli ha chiesto di verificare, indica i percorsi e RigSweep controlla che non ci siano più e conta la dimensione che ha misurato. Per Claude Code: `claude mcp add rigsweep -- "C:\Program Files\RigSweep\rigsweep.exe" --mcp`. Claude Desktop: installa `rigsweep-<versione>.mcpb` dall'[ultima release](https://github.com/yobotn/rigsweep/releases/latest). È anche nel [MCP Registry](https://registry.modelcontextprotocol.io/) come `io.github.yobotn/rigsweep`.
 - 📖 Riferimento completo: [rigsweep.com/cli](https://rigsweep.com/cli/).
 
 ### Aggiornamenti, decidi tu

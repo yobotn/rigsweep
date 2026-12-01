@@ -52,6 +52,10 @@ Was jede App auf Grafikkarte und NPU tut, aus denselben Zählern wie der Task-Ma
 
 Datenverkehr pro Adapter, welche App welche Verbindung oder welchen lauschenden Port hält, und eine Suche, die zeigt, wer Port 3000 oder eine gesperrte Datei bzw. einen Ordner nutzt.
 
+### Dev-Netzwerk
+
+Öffnen Sie Ihren Dev-Server auf dem Smartphone: die Adresse zum Eintippen und was im Weg steht, von einem Server, der nur auf localhost lauscht, bis zur Windows-Firewall und allowedDevOrigins in Next.js. Öffnet in privaten Netzwerken einen Port, der sich von selbst wieder schließt.
+
 ### Prozesse & Autostart
 
 CPU, RAM und Datenträger pro Prozess, die Dienste in jeder svchost.exe und die automatisch startenden Dienste und Aufgaben, die der Task-Manager nie zeigt.

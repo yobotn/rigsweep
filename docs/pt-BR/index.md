@@ -52,6 +52,10 @@ O que cada app faz na placa de vídeo e na NPU, pelos mesmos contadores do Geren
 
 Tráfego por adaptador, qual app mantém cada conexão ou porta em escuta, e uma busca que mostra quem está usando a porta 3000 ou um arquivo ou pasta bloqueados.
 
+### Rede de dev
+
+Abra seu servidor de desenvolvimento no celular: o endereço a digitar e o que atrapalha, de um servidor que escuta só em localhost ao Firewall do Windows e ao allowedDevOrigins do Next.js. Abre uma porta em redes privadas que se fecha de novo sozinha.
+
 ### Processos e inicialização
 
 CPU, RAM e disco por processo, os serviços dentro de cada svchost.exe, e os serviços e tarefas de inicialização automática que o Gerenciador de Tarefas nunca mostra.

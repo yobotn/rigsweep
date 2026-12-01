@@ -6,6 +6,7 @@
 //!                                             empty the caches that rebuild themselves (the same
 //!                                             set as the weekly automatic cleanup)
 //!   rigsweep --port <n> [--json]              which processes hold a local port
+//!   rigsweep --lan <n> [--json]               why other devices can't open the dev server on port n
 //!   rigsweep --mcp                            Model Context Protocol server on stdin/stdout
 //!   rigsweep --help | --version
 //!
@@ -16,7 +17,7 @@ use std::io::{BufRead, Write};
 
 use crate::{devdisk, hardware, netmon};
 
-const FLAGS: &[&str] = &["--disk-report", "--disk-clean", "--port", "--mcp", "--help", "-h", "/?", "--version", "-V"];
+const FLAGS: &[&str] = &["--disk-report", "--disk-clean", "--port", "--lan", "--mcp", "--help", "-h", "/?", "--version", "-V"];
 
 const HELP: &str = "RigSweep: free up RAM, CPU and disk on Windows dev machines.
 Run without arguments to open the app. Headless commands (no administrator rights needed):
@@ -25,6 +26,7 @@ Run without arguments to open the app. Headless commands (no administrator right
   rigsweep --disk-clean --safe [--dry-run] [--json]
                                                    empty the caches that rebuild themselves
   rigsweep --port <n> [--json]                     which processes hold a local port
+  rigsweep --lan <n> [--json]                      why other devices can't open the dev server on port n
   rigsweep --mcp                                   Model Context Protocol server on stdin/stdout
   rigsweep --help | --version
 
@@ -60,6 +62,29 @@ pub fn try_run(args: &[String]) -> bool {
             let r = clean_safe(has("--dry-run"));
             if json_out { print_json(&r) } else { print_clean(&r) }
             0
+        }
+    } else if has("--lan") {
+        match args.iter().position(|a| a.eq_ignore_ascii_case("--lan")).and_then(|i| args.get(i + 1)).and_then(|p| p.parse::<u16>().ok()) {
+            Some(p) => {
+                let c = crate::devnet::check(p, true);
+                let steps = crate::devnet::agent_steps(&c);
+                if json_out {
+                    print_json(&json!({ "steps": steps, "details": c }));
+                } else {
+                    for a in c.addrs.iter().filter(|a| a.kind != "virtual") {
+                        println!("{:<16} {} ({})", a.ip, a.iface, a.kind);
+                    }
+                    println!();
+                    for s in steps {
+                        println!("- {s}");
+                    }
+                }
+                0
+            }
+            None => {
+                eprintln!("usage: rigsweep --lan <port>");
+                2
+            }
         }
     } else {
         let port = args.iter().position(|a| a.eq_ignore_ascii_case("--port")).and_then(|i| args.get(i + 1)).and_then(|p| p.parse::<u16>().ok());
@@ -244,6 +269,8 @@ fn tools() -> Value {
           "inputSchema": { "type": "object", "properties": { "dry_run": { "type": "boolean", "default": true } } } },
         { "name": "port_owner", "description": "Which processes hold a local TCP/UDP port (e.g. why port 3000 is already in use), with PID and command line.",
           "inputSchema": { "type": "object", "properties": { "port": { "type": "integer", "minimum": 1, "maximum": 65535 } }, "required": ["port"] } },
+        { "name": "lan_check", "description": "Why another device (a phone, a second PC) can't open a dev server running on this Windows PC, and what to fix: the address to use (Wi-Fi/Ethernet, Tailscale), whether the server listens on localhost only and the flag that fixes it, Windows Firewall rules and the network's Public/Private type, Next.js allowedDevOrigins, package.json scripts pinned to localhost, and .env keys pointing at localhost (names only, never values). Read-only: firewall changes are made by the user in the RigSweep app.",
+          "inputSchema": { "type": "object", "properties": { "port": { "type": "integer", "minimum": 1, "maximum": 65535 } }, "required": ["port"] } },
         { "name": "report_cleanup", "description": "After you deleted folders that RigSweep asked you to check (git worktrees, program leftovers), tell it which paths so it can count the space as freed with your help. Pass the exact paths only, never sizes: RigSweep checks each path is really gone and credits the size it measured itself. Paths it never handed to an AI, or that still exist, count for nothing. Deletes nothing.",
           "inputSchema": { "type": "object", "properties": { "paths": { "type": "array", "items": { "type": "string" }, "minItems": 1, "maxItems": 200 } }, "required": ["paths"] } },
     ])
@@ -264,6 +291,11 @@ fn call_tool(name: &str, args: &Value) -> Result<Value, String> {
         "port_owner" => {
             let p = args["port"].as_u64().filter(|p| (1..=65535).contains(p)).ok_or("port must be 1-65535")?;
             Ok(json!(netmon::port_owner(p as u16)))
+        }
+        "lan_check" => {
+            let p = args["port"].as_u64().filter(|p| (1..=65535).contains(p)).ok_or("port must be 1-65535")?;
+            let c = crate::devnet::check(p as u16, true);
+            Ok(json!({ "steps": crate::devnet::agent_steps(&c), "details": c }))
         }
         _ => Err(format!("unknown tool {name}")),
     }

@@ -183,6 +183,12 @@
 
 <img src="docs/screenshots/network.png" alt="Сеть" width="860">
 
+### Сеть разработчика: откройте dev-сервер на телефоне
+- 🌐 **Какой адрес вводить**: сначала адрес Wi-Fi или Ethernet, затем Tailscale. Адаптеры WSL, Hyper-V и Docker не показываются: с других устройств до них не достучаться.
+- 🔍 **Что мешает, по шагам**: сервер слушает только localhost (с флагом, который это исправляет для Next.js, Vite, Astro, Django, Flask и других), Брандмауэр Windows (нет правила, правило блокировки, оставшееся после нажатия «Отмена» в запросе Windows на разрешение доступа, или сеть помечена как общедоступная), `allowedDevOrigins` в Next.js, скрипты в `package.json`, привязанные к localhost, и ключи в `.env`, которые указывают на localhost (только имена, никогда значения).
+- 🛡️ **Порт, который закрывается сам**: один TCP-порт, только в частных сетях и только для устройств вашей локальной сети. Он закрывается через 1 или 8 часов или когда сервер останавливается. Отключение правила блокировки и перевод сети в частную — отдельные шаги, каждый с подтверждением и возможностью отмены.
+- 🤖 **Исправления в проекте делает ваш ИИ**: **Копировать для ИИ** (или MCP-инструмент `lan_check`) передаёт шаги вашему агенту для кода. RigSweep никогда не правит ваш проект и никогда не меняет брандмауэр через MCP.
+
 ### Поиск: остатки и файлы, на которые стоит взглянуть ещё раз
 Куда ушло место, плюс три списка для просмотра. Удаляется только то, что вы выбрали.
 
@@ -201,8 +207,8 @@
 - 📡 **Мониторы**: можно отключить «GPU и видеопамять по процессам», «Нагрузку ИИ», «Сеть», «Температуру» и «Оповещения о состоянии дисков». Отключённый монитор никогда не опрашивается и не тратит ЦП.
 
 ### Для ИИ-агентов и скриптов
-- ⌨️ **Команды без интерфейса**, которым **не нужны права администратора**: `rigsweep --disk-report --json`, `rigsweep --disk-clean --safe [--dry-run] --json` и `rigsweep --port 3000 --json`.
-- 🔌 **MCP-сервер**: `rigsweep --mcp` даёт Claude Code, Cursor или Codex инструменты `drive_space`, `disk_report`, `free_disk_space` (пробный запуск, если явно не указано иное) и `port_owner`, а также `report_cleanup`: удалив папки, которые RigSweep просил проверить, агент называет пути, а RigSweep проверяет, что их больше нет, и засчитывает размер, который измерил сам. Для Claude Code: `claude mcp add rigsweep -- "C:\Program Files\RigSweep\rigsweep.exe" --mcp`. Claude Desktop: установите `rigsweep-<версия>.mcpb` из [последнего релиза](https://github.com/yobotn/rigsweep/releases/latest). Он также есть в [MCP Registry](https://registry.modelcontextprotocol.io/) как `io.github.yobotn/rigsweep`.
+- ⌨️ **Команды без интерфейса**, которым **не нужны права администратора**: `rigsweep --disk-report --json`, `rigsweep --disk-clean --safe [--dry-run] --json`, `rigsweep --port 3000 --json` и `rigsweep --lan 3000 --json`.
+- 🔌 **MCP-сервер**: `rigsweep --mcp` даёт Claude Code, Cursor или Codex инструменты `drive_space`, `disk_report`, `free_disk_space` (пробный запуск, если явно не указано иное), `port_owner` и `lan_check` (почему телефон не открывает ваш dev-сервер; только чтение), а также `report_cleanup`: удалив папки, которые RigSweep просил проверить, агент называет пути, а RigSweep проверяет, что их больше нет, и засчитывает размер, который измерил сам. Для Claude Code: `claude mcp add rigsweep -- "C:\Program Files\RigSweep\rigsweep.exe" --mcp`. Claude Desktop: установите `rigsweep-<версия>.mcpb` из [последнего релиза](https://github.com/yobotn/rigsweep/releases/latest). Он также есть в [MCP Registry](https://registry.modelcontextprotocol.io/) как `io.github.yobotn/rigsweep`.
 - 📖 Полная справка: [rigsweep.com/cli](https://rigsweep.com/cli/).
 
 ### Обновления на ваш выбор

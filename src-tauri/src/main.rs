@@ -12,6 +12,7 @@ mod commands;
 mod db;
 mod devclean;
 mod devdisk;
+mod devnet;
 mod discovery;
 mod elevation;
 mod engine;
@@ -203,6 +204,15 @@ fn run_app(start_hidden: bool) {
             netmon::get_net_totals,
             netmon::get_connections,
             netmon::get_port_owner,
+            devnet::devnet_state,
+            devnet::devnet_check,
+            devnet::devnet_firewall,
+            devnet::devnet_ai_prompt,
+            devnet::devnet_open,
+            devnet::devnet_close,
+            devnet::devnet_unblock,
+            devnet::devnet_set_private,
+            devnet::devnet_undo,
             locks::who_has_open,
             finders::finders_orphan_programs,
             finders::finders_remove_dead_entry,
@@ -242,6 +252,7 @@ fn run_app(start_hidden: bool) {
             spawn_dev_monitor(app.handle().clone());
             spawn_disk_watch(app.handle().clone());
             spawn_disk_autoclean(app.handle().clone());
+            devnet::spawn(app.handle().clone());
             let mut flashes_on = true;
             if let Ok(db) = app.state::<AppState>().db.lock() {
                 live::load_switches(&db);

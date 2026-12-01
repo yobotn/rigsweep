@@ -52,6 +52,10 @@ Ce que fait chaque application sur la carte graphique et le NPU, à partir des c
 
 Le trafic par carte réseau, l'application qui détient chaque connexion ou port en écoute, et une recherche qui indique qui utilise le port 3000 ou un fichier ou dossier verrouillé.
 
+### Réseau de dev
+
+Ouvrez votre serveur de dev sur votre téléphone : l'adresse à saisir et ce qui bloque, d'un serveur qui n'écoute que sur localhost au Pare-feu Windows et à allowedDevOrigins de Next.js. Ouvre sur les réseaux privés un port qui se referme tout seul.
+
 ### Processus et démarrage
 
 CPU, RAM et disque par processus, les services de chaque svchost.exe, et les services et tâches à démarrage automatique que le Gestionnaire des tâches n'affiche jamais.
