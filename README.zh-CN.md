@@ -15,7 +15,7 @@
 ![License: MIT](https://img.shields.io/badge/License-MIT-green)
 ![Price: free](https://img.shields.io/badge/price-free-brightgreen)
 
-<img src="docs/screenshots/cleanup-zh-CN.png" alt="RigSweep 开发清理" width="860">
+<img src="docs/screenshots/tour-zh-CN.gif" alt="RigSweep 开发清理" width="860">
 
 </div>
 

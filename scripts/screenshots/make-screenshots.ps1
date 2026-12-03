@@ -32,8 +32,8 @@ $html = $html.Replace('<script src="app.js"></script>', '<script src="app.js"></
 [IO.File]::WriteAllText($index, $html, (New-Object Text.UTF8Encoding $false))
 
 $url = ([Uri]$index).AbsoluteUri
-function Shot($lang, $tab, $name, $query = "") {
-  $png = Join-Path $out $name
+function Shot($lang, $tab, $name, $query = "", $dir = $out) {
+  $png = Join-Path $dir $name
   # separate profile so an open Edge window is never reused
   $args = @("--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1",
     "--user-data-dir=$work\profile-$lang-$tab", "--window-size=1240,820", "--virtual-time-budget=4000",
@@ -54,3 +54,34 @@ if ($Langs -contains "en") {
 }
 # the homepage shows these Dashboards to Spanish and French visitors
 foreach ($lang in "es", "fr") { if ($Langs -contains $lang) { Shot $lang "dashboard" "dashboard-$lang.png" } }
+
+# The README banner: a short tour GIF per language (tour.gif, tour-<lang>.gif). Frames stay in the
+# temp folder; only the GIFs are committed. Tweaks is English-only (catalog names), so it closes the
+# English tour alone. Needs ffmpeg (winget install Gyan.FFmpeg); skipped with a warning without it.
+$ffmpeg = Get-Command ffmpeg -ErrorAction SilentlyContinue
+if (-not $ffmpeg) { Write-Warning "ffmpeg not found: README tour GIFs not rebuilt" }
+else {
+  $pro = "&prefs=" + [Uri]::EscapeDataString('{"mode":"pro"}')
+  foreach ($lang in $Langs) {
+    $dir = Join-Path $work "tour-$lang"
+    New-Item -ItemType Directory -Force $dir | Out-Null
+    $frames = @(@("cleanup", ""), @("dashboard", ""), @("disk", ""), @("processes", $pro), @("startup", ""))
+    if ($lang -eq "en") { $frames += , @("tweaks", "") }
+    $list = @()
+    $i = 0
+    foreach ($f in $frames) {
+      $name = "{0:d2}.png" -f $i++
+      Shot $lang $f[0] $name $f[1] $dir
+      $list += "file '$((Join-Path $dir $name) -replace '\\', '/')'", "duration $(if ($i -eq 1) { 3.5 } else { 2.5 })"
+    }
+    $list += $list[-2]  # concat demuxer: the last file again, or its duration is dropped
+    [IO.File]::WriteAllLines("$dir\list.txt", $list)
+    $gif = Join-Path $out $(if ($lang -eq "en") { "tour.gif" } else { "tour-$lang.gif" })
+    # 128 colors, no dithering: the UI is flat colors, so this stays sharp and ~300 KB
+    & $ffmpeg.Source -loglevel error -y -f concat -safe 0 -i "$dir\list.txt" `
+      -vf "fps=10,split[a][b];[a]palettegen=max_colors=128:stats_mode=full[p];[b][p]paletteuse=dither=none:diff_mode=rectangle" `
+      -loop 0 $gif
+    if ($LASTEXITCODE -ne 0) { throw "ffmpeg failed for $gif" }
+    Write-Host "wrote $gif"
+  }
+}
