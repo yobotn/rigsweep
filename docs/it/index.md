@@ -34,7 +34,7 @@ Dev server, daemon di build e CLI di agenti orfani o inattivi in Node, Python, J
 
 ### Disco dev
 
-Elimina node_modules, .next, target e .venv nei progetti che non tocchi più, pulisce le cache di pacchetti, shader GPU e strumenti IA, rimuove i worktree git lasciati dagli agenti, toglie gli avanzi di Windows (vecchi file temporanei, download degli aggiornamenti, dump di arresto) e riduce i dischi virtuali di Docker e WSL. Prima del clic vedi quanto spazio libero avrai, e può svuotare ogni settimana le cache che si ricostruiscono da sole.
+Elimina node_modules, .next, target e .venv nei progetti che non tocchi più, pulisce le cache di pacchetti, shader GPU e strumenti IA, rimuove i worktree git lasciati dagli agenti, sposta nel Cestino le chat di Claude Code dei progetti eliminati, toglie gli avanzi di Windows (vecchi file temporanei, download degli aggiornamenti, dump di arresto) e riduce i dischi virtuali di Docker e WSL. Prima del clic vedi quanto spazio libero avrai, e può svuotare ogni settimana le cache che si ricostruiscono da sole.
 
 ### Per gli agenti IA
 

@@ -958,6 +958,10 @@ const diskSeen = new Set();
 const cKey = (c) => `c|${c.id}`;
 const aKey = (p, a) => `p|${p.path}|${a.name}`;
 const wKey = (w) => `w|${w.path}`;
+// Claude Code chats of one project (its folder name under ~/.claude/projects): to the Recycle Bin, picked by hand
+const hKey = (h) => `h|${h.id}`;
+// the project folder the chats were started in, or the chat folder's own name when no transcript says
+const chatName = (h) => h.project ? pathPill(h.project, baseName(h.project)) : esc(h.id);
 // git won't remove a worktree with changes, so it can't be picked; one whose repo is gone can
 // only go to the Recycle Bin (picked by hand, after a warning)
 const wLocked = (w) => w.busy || (w.dirty && !w.orphan);
@@ -1010,7 +1014,7 @@ function renderSpace(el, picked, all, cta) {
 // anything without a drive letter of its own (a cache found by name only) counts toward the system drive
 const sysDrive = () => (volumes || []).find((v) => v.system)?.drive;
 const sumBy = (rows, drive, bytes) => rows.reduce((m, r) => { const d = drive(r) || sysDrive(); if (d) m.set(d, (m.get(d) || 0) + bytes(r)); return m; }, new Map());
-const diskDrive = (r) => driveOf(r.c ? r.c.paths?.[0] : r.p ? r.p.path : r.w?.path);
+const diskDrive = (r) => driveOf(r.c ? r.c.paths?.[0] : r.p ? r.p.path : r.h ? r.h.path : r.w?.path);
 // "C: 58 GB free → 81 GB free" lines for a confirm dialog (picked: Map drive -> bytes)
 function spaceLines(picked) {
   return [...picked].map(([d, b]) => {
@@ -1024,8 +1028,8 @@ function spaceNow() {
   return v ? "\n" + t("space.nowFree", { d: v.drive, size: fmtBytes(v.free) }) : "";
 }
 function renderDiskSpace() {
-  // an orphaned worktree goes to the Recycle Bin, which frees nothing until the bin is emptied
-  const rows = diskRows().filter((r) => !r.w?.orphan && !r.c?.recycle);
+  // an orphaned worktree or chats go to the Recycle Bin, which frees nothing until the bin is emptied
+  const rows = diskRows().filter((r) => !r.w?.orphan && !r.c?.recycle && !r.h);
   renderSpace($("#disk-space"), sumBy(rows.filter((r) => diskSel.has(r.k)), diskDrive, (r) => r.bytes), sumBy(rows, diskDrive, (r) => r.bytes), $("#btn-disk-clean"));
 }
 function renderBcSpace() {
@@ -1038,6 +1042,7 @@ const diskRows = () => [
   ...(disk?.caches || []).filter((c) => !c.disabled && !c.busy && !c.show_only && c.bytes > 0).map((c) => ({ k: cKey(c), bytes: c.bytes, c })),
   ...(disk?.projects || []).filter((p) => !p.busy).flatMap((p) => p.items.map((a) => ({ k: aKey(p, a), bytes: a.bytes, p, a }))),
   ...(disk?.worktrees || []).filter((w) => !wLocked(w)).map((w) => ({ k: wKey(w), bytes: w.bytes, w })),
+  ...(disk?.chats || []).filter((h) => !h.busy).map((h) => ({ k: hKey(h), bytes: h.bytes, h })),
 ];
 const shortPath = (p) => disk?.home && p.toLowerCase().startsWith(disk.home.toLowerCase() + "\\") ? "~" + p.slice(disk.home.length) : p;
 const baseName = (p) => (p || "").replace(/[\\/]+$/, "").split(/[\\/]/).pop();
@@ -1185,6 +1190,7 @@ const isStale = (p) => !p.busy && p.idle_days >= diskAuto().days;
 const diskSuggested = (r) => {
   const a = diskAuto();
   if (r.w) return false; // a worktree is someone's checkout: always picked by hand
+  if (r.h) return false; // chats too: a renamed project's chats look like a deleted one's
   if (r.bytes < a.min && r.a?.eco !== "leftover") return false;
   if (r.c) return a.caches && r.c.tier === "safe";
   if (r.a.eco === "leftover") return true;
@@ -1327,7 +1333,7 @@ function renderDisk() {
     return `<button class="small ghost" ${cleanAttrs} data-disk-group="${esc(ks.join("\n"))}">${cleanLabel}</button>`;
   };
   const chk = (k, locked) => locked ? "🔒" : `<input type="checkbox" data-disk="${esc(k)}" ${diskSel.has(k) ? "checked" : ""} />`;
-  const tier = (x) => `<span class="risk ${x === "safe" || x === "build" ? "safe" : x === "history" || x === "bin" || x === "leftover" ? "caution" : x === "shown" ? "" : "moderate"}">${esc(t("disk.tier." + x))}</span>`;
+  const tier = (x) => `<span class="risk ${x === "safe" || x === "build" ? "safe" : x === "history" || x === "bin" || x === "leftover" || x === "chat" ? "caution" : x === "shown" ? "" : "moderate"}">${esc(t("disk.tier." + x))}</span>`;
   let html = "";
   // package caches, then GPU & machine learning, then AI tools & editors; each its own group
   const cacheGroup = (c) => c.eco === "gpu" || c.eco === "ml" ? "gpu" : c.eco === "ai" ? "ai" : c.eco === "win" ? "win" : "pkg";
@@ -1418,6 +1424,48 @@ function renderDisk() {
         + [...ws].sort(wtOrder).map(wtRow).join("");
     }).join("");
   }
+  if (disk.chats?.length) {
+    // each project's Claude Code chats; a project whose folder is gone first. Never pre-ticked:
+    // a renamed project looks gone too, and its chats can be moved to the new folder instead
+    const chatOrder = sorter("disk", (h, k) => k === "what" ? (h.project || h.id) : k === "idle" ? h.idle_days : k === "type" ? h.state : h.bytes);
+    const STATE = { gone: ["orphan", "disk.chats.gone", "disk.chats.goneTip"], offline: ["", "disk.chats.offline", "disk.chats.offlineTip"],
+      unknown: ["", "disk.chats.unknown", "disk.chats.unknownTip"], empty: ["", "disk.chats.empty", ""] };
+    const chatRow = (h) => {
+      const st = STATE[h.state];
+      const badges = [
+        h.busy ? `<span class="badge serving">${esc(t("disk.chats.busy"))}</span>` : "",
+        st ? `<span class="badge ${st[0]}"${st[2] ? ` title="${esc(t(st[2]))}"` : ""}>${esc(t(st[1]))}</span>` : "",
+        h.state === "empty" || h.busy ? "" : h.idle_days >= diskAuto().days ? `<span class="badge idle">${esc(t("disk.untouched", { d: h.idle_days }))}</span>`
+          : `<span class="badge active">${esc(h.idle_days === 0 ? t("disk.today") : t("disk.recent", { d: h.idle_days }))}</span>`,
+      ].join("");
+      const notes = [];
+      if (h.sessions) notes.push(t("disk.chats.sessions", { n: h.sessions }));
+      if (h.memory) notes.push(t("disk.chats.memory", { n: h.memory }));
+      const canMove = !h.busy && h.state !== "here" && h.state !== "empty";
+      return `<tr class="${h.busy ? "locked" : ""}" title="${esc(h.path)}">
+        <td>${chk(hKey(h), h.busy)}</td>
+        <td><b><bdi dir="ltr">${chatName(h)}</bdi></b></td>
+        <td>${tier("chat")}</td><td class="num">${fmtBytes(h.bytes)}</td>
+        <td>${badges} <span class="sub">${esc(notes.join(" · "))}</span></td>
+        <td><div class="row-acts">${showBtn(h.path)}${h.busy ? "" : oneBtn(hKey(h))}${canMove ? `<button class="small ghost" data-icon="folder" data-chat-move="${esc(h.id)}" title="${esc(t("disk.chats.moveTip"))}">${esc(t("disk.chats.move"))}</button>` : ""}</div></td>
+      </tr>`;
+    };
+    const chatChk = (hs) => {
+      const ks = hs.filter((h) => !h.busy).map(hKey);
+      if (!ks.length) return "";
+      const on = ks.every((k) => diskSel.has(k));
+      return `<input type="checkbox" data-disk-many="${esc(ks.join("\n"))}" ${on ? "checked" : ""} aria-label="${esc(t("disk.chats.selGroup"))}" title="${esc(t("disk.chats.selGroup"))}" />`;
+    };
+    html += `<tr class="group"><td colspan="5"><b>${esc(t("disk.cache.claudehist"))}</b> <span class="sub">${fmtBytes(disk.chat_total)}</span></td><td></td></tr>
+      <tr><td></td><td colspan="5" class="sub">${esc(t("disk.chats.hint"))}</td></tr>`;
+    for (const [title, states] of [["disk.chats.goneGroup", ["gone", "empty"]], ["disk.chats.otherGroup", ["unknown", "offline"]], ["disk.chats.hereGroup", ["here"]]]) {
+      const hs = disk.chats.filter((h) => states.includes(h.state));
+      if (!hs.length) continue;
+      html += `<tr class="group"><td>${chatChk(hs)}</td><td colspan="2">${esc(t(title))}</td><td class="num sub">${fmtBytes(hs.reduce((a, h) => a + h.bytes, 0))}</td><td></td>
+        <td><div class="row-acts">${groupBtn(dRows.filter((r) => r.h && hs.includes(r.h)))}</div></td></tr>`
+        + [...hs].sort(chatOrder).map(chatRow).join("");
+    }
+  }
   html += `<tr class="group"><td colspan="6"><b>${esc(t("disk.projects"))}</b> <span class="sub">${fmtBytes(disk.project_total)}</span></td></tr>`;
   if (!disk.projects.length) html += `<tr><td colspan="6" class="loading">${esc(t("disk.none", { roots: disk.roots.map(shortPath).join(", ") }))}</td></tr>`;
   const pTotal = (p) => p.items.reduce((a, i) => a + i.bytes, 0);
@@ -1478,12 +1526,15 @@ $("#disk-body").addEventListener("click", async (e) => {
   const tg = e.target.closest("[data-disk-toggle]"), ex = e.target.closest("[data-disk-exclude]"), inc = e.target.closest("[data-disk-include]");
   const vd = e.target.closest("[data-vd]"), one = e.target.closest("[data-disk-one]");
   if (vd) return compactVdisk(vd);
+  const mv = e.target.closest("[data-chat-move]");
+  if (mv) return moveChats(mv.dataset.chatMove);
   const unq = e.target.closest("[data-disk-unqueue]");
   if (unq) return unqueueDisk(new Set(unq.dataset.diskUnqueue.split("\n")));
   const grp = e.target.closest("[data-disk-group]");
   if (grp) {
     const ks = new Set(grp.dataset.diskGroup.split("\n"));
-    const rows = diskRows().filter((r) => ks.has(r.k) && r.bytes);
+    // an empty chat folder has nothing to free but still goes
+    const rows = diskRows().filter((r) => ks.has(r.k) && (r.bytes || r.h));
     return rows.length ? $("#btn-disk-clean").onclick({ target: grp }, rows) : undefined;
   }
   if (one) {
@@ -1514,6 +1565,24 @@ $("#disk-body").addEventListener("click", async (e) => {
     renderDisk();
   }
 });
+// a renamed or moved project: its chats (and Claude Code memory) go to the chat folder of its new
+// folder, so /resume lists them there. The backend refuses when anything would be overwritten.
+async function moveChats(id) {
+  const h = (disk?.chats || []).find((x) => x.id === id);
+  if (!h) return;
+  const html = `<p>${esc(t("disk.chats.moveBody"))}</p>
+    ${h.project ? `<p class="sub">${esc(t("disk.chats.moveFrom"))} <bdi dir="ltr">${esc(h.project)}</bdi></p>` : ""}
+    <label class="check-row"><span>${esc(t("disk.chats.moveLabel"))}</span></label>
+    <input id="chat-move-to" type="text" dir="ltr" spellcheck="false" style="width:100%" placeholder="D:\\work\\app" />`;
+  setTimeout(() => $("#chat-move-to")?.focus(), 50);
+  if (!(await modal(t("disk.chats.moveTitle"), html, { okText: t("disk.chats.moveOk") }))) return;
+  const to = ($("#chat-move-to")?.value || "").trim();
+  if (!to) return;
+  await call("move_claude_chats", { id, to });
+  toast(t("disk.chats.moved", { p: shortPath(to.replace(/^"|"$/g, "")) }), "ok");
+  loadDisk(true);
+}
+
 // Docker Desktop / WSL disks: shrink the .vhdx (nothing inside is deleted unless pruning is ticked)
 async function compactVdisk(btn) {
   const v = (disk?.vdisks || []).find((x) => x.path === btn.dataset.vd);
@@ -1540,8 +1609,8 @@ async function compactVdisk(btn) {
 
 $("#btn-disk-scan").onclick = () => loadDisk(true);
 $("#btn-disk-suggest").onclick = () => { diskRows().filter(diskSuggested).forEach((r) => diskSel.add(r.k)); renderDisk(); };
-// Select all leaves the worktrees out: each is someone's checkout, ticked by hand or with its group's checkbox
-$("#btn-disk-all").onclick = () => { diskRows().filter((r) => !r.w && r.bytes > 0).forEach((r) => diskSel.add(r.k)); renderDisk(); };
+// Select all leaves the worktrees and chats out: each is ticked by hand or with its group's checkbox
+$("#btn-disk-all").onclick = () => { diskRows().filter((r) => !r.w && !r.h && r.bytes > 0).forEach((r) => diskSel.add(r.k)); renderDisk(); };
 $("#btn-disk-none").onclick = () => { diskSel.clear(); renderDisk(); };
 // only: clean just these rows (a row's own Clean button) instead of what's ticked
 $("#btn-disk-clean").onclick = async (e, only) => {
@@ -1560,10 +1629,14 @@ $("#btn-disk-clean").onclick = async (e, only) => {
   const li = picked.map((r) => r.c
     ? `<li>${esc(t("disk.cache." + r.c.id))} <span class="sub">${fmtBytes(r.bytes)}</span></li>`
     : r.w ? `<li><bdi dir="ltr">${pathPill(r.w.path, baseName(r.w.repo))}</bdi> <span class="sub">${fmtBytes(r.bytes)}</span> ${aiBadge(r.w)}</li>`
+    : r.h ? `<li>${esc(t("disk.cache.claudehist"))}: <bdi dir="ltr">${chatName(r.h)}</bdi> <span class="sub">${fmtBytes(r.bytes)}</span></li>`
     : `<li><bdi dir="ltr">${pathPill(r.p.path, baseName(r.p.path))}\\<b>${esc(r.a.name)}</b></bdi> <span class="sub">${fmtBytes(r.bytes)}</span></li>`).join("");
   const ign = [...new Set(wts.flatMap((r) => r.w.ignored))];
-  const html = `${spaceLines(sumBy(picked.filter((r) => !r.w?.orphan && !r.c?.recycle), diskDrive, (r) => r.bytes))}<p>${esc(t("disk.confirm.body"))}</p><ul class="scroll-list">${li}</ul>
+  const chats = picked.filter((r) => r.h);
+  const html = `${spaceLines(sumBy(picked.filter((r) => !r.w?.orphan && !r.c?.recycle && !r.h), diskDrive, (r) => r.bytes))}<p>${esc(t("disk.confirm.body"))}</p><ul class="scroll-list">${li}</ul>
     ${picked.some((r) => r.c?.recycle) ? `<p class="warn-text">${esc(t("disk.leftover.warn"))}</p>` : ""}
+    ${chats.length ? `<p class="warn-text">${esc(t("disk.chats.warn"))}</p>` : ""}
+    ${chats.some((r) => r.h.memory) ? `<p class="warn-text">${esc(t("disk.chats.memWarn"))}</p>` : ""}
     ${deps ? `<p class="warn-text">${esc(t("disk.deps.warn"))}</p>` : ""}
     ${redl ? `<p class="warn-text">${esc(t("disk.redl.warn"))}</p>` : ""}
     ${hist ? `<p class="warn-text">${esc(t("disk.hist.warn"))}</p>` : ""}
@@ -1577,6 +1650,7 @@ $("#btn-disk-clean").onclick = async (e, only) => {
   const entry = { folder: diskScope, items: picked.map((r) => ({ k: r.k, target: r.c
     ? { kind: "cache", id: r.c.id, name: "", bytes: r.bytes }
     : r.w ? { kind: "worktree", id: r.w.path, name: r.w.orphan ? "recycle" : "", bytes: r.bytes }
+    : r.h ? { kind: "chat", id: r.h.id, name: "", bytes: r.bytes }
     : { kind: "project", id: r.p.path, name: r.a.name, bytes: r.bytes } })) };
   // it may have ended while the dialog was open: then this one starts right away
   if (jobActive(diskJob)) {
@@ -1666,6 +1740,8 @@ function onDiskJobEnd(j) {
     disk.projects = disk.projects.filter((p) => p.items.length);
     disk.worktrees = (disk.worktrees || []).filter((w) => !gone.has(wKey(w)));
     disk.worktree_total = disk.worktrees.reduce((a, w) => a + w.bytes, 0);
+    disk.chats = (disk.chats || []).filter((h) => !gone.has(hKey(h)));
+    disk.chat_total = disk.chats.reduce((a, h) => a + h.bytes, 0);
     const sum = (p) => p.items.reduce((a, i) => a + i.bytes, 0);
     disk.cache_total = disk.caches.filter((c) => !c.disabled && !c.show_only).reduce((a, c) => a + c.bytes, 0);
     disk.project_total = disk.projects.reduce((a, p) => a + sum(p), 0);

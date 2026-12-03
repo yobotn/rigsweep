@@ -34,7 +34,7 @@ RigSweep 用户迄今释放的资源
 
 ### 开发磁盘
 
-删除你不再碰的项目里的 node_modules、.next、target 和 .venv，清理包缓存、GPU 着色器缓存和 AI 工具缓存，移除智能体留下的 git worktree，清掉 Windows 残留（旧临时文件、更新下载、崩溃转储），并压缩 Docker 和 WSL 虚拟磁盘。点击前就能看到清理后有多少可用空间，还可以每周自动清空会自动重建的缓存。
+删除你不再碰的项目里的 node_modules、.next、target 和 .venv，清理包缓存、GPU 着色器缓存和 AI 工具缓存，移除智能体留下的 git worktree，把已删除项目的 Claude Code 聊天移到回收站，清掉 Windows 残留（旧临时文件、更新下载、崩溃转储），并压缩 Docker 和 WSL 虚拟磁盘。点击前就能看到清理后有多少可用空间，还可以每周自动清空会自动重建的缓存。
 
 ### 给 AI 智能体用
 

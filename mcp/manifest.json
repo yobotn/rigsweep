@@ -20,7 +20,7 @@
   },
   "tools": [
     { "name": "drive_space", "description": "Size and free space of every drive." },
-    { "name": "disk_report", "description": "What takes disk space: caches, old build and dependency folders, agent worktrees, Docker/WSL disks. Read-only." },
+    { "name": "disk_report", "description": "What takes disk space: caches, old build and dependency folders, agent worktrees, Claude Code chats per project, Docker/WSL disks. Read-only." },
     { "name": "free_disk_space", "description": "Empty only caches that rebuild themselves. A dry run unless dry_run=false." },
     { "name": "port_owner", "description": "Which processes hold a local TCP/UDP port, with PID and command line." },
     { "name": "lan_check", "description": "Why another device can't open a dev server on this PC: address, localhost-only listening, Windows Firewall, Next.js allowedDevOrigins, .env keys on localhost. Read-only." },

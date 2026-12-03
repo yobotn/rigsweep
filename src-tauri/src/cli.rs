@@ -172,8 +172,13 @@ fn disk_summary() -> Value {
             "folders": p.items.iter().map(|i| json!({ "name": i.name, "kind": i.tier, "bytes": i.bytes })).collect::<Vec<_>>(),
         })).collect::<Vec<_>>(),
         "worktrees": r.worktrees.iter().map(|w| json!({ "path": w.path, "bytes": w.bytes, "idle_days": w.idle_days, "dirty": w.dirty, "orphan": w.orphan })).collect::<Vec<_>>(),
+        // state: here | gone (its folder was deleted or renamed) | offline (its drive isn't connected) | unknown | empty
+        "claude_code_chats": r.chats.iter().map(|c| json!({
+            "project": c.project, "chat_folder": c.path, "state": c.state, "bytes": c.bytes, "sessions": c.sessions,
+            "memory_files": c.memory, "idle_days": c.idle_days, "in_use": c.busy,
+        })).collect::<Vec<_>>(),
         "virtual_disks": r.vdisks,
-        "note": "Projects, worktrees, the Recycle Bin and virtual disks are cleaned in the RigSweep app, where each step is confirmed. From the command line only caches that rebuild themselves can be cleaned (--disk-clean --safe).",
+        "note": "Projects, worktrees, Claude Code chats, the Recycle Bin and virtual disks are cleaned in the RigSweep app, where each step is confirmed. From the command line only caches that rebuild themselves can be cleaned (--disk-clean --safe).",
     })
 }
 
@@ -190,6 +195,14 @@ fn print_report(v: &Value) {
     for p in v["projects"].as_array().into_iter().flatten() {
         let b: u64 = p["folders"].as_array().into_iter().flatten().map(|f| f["bytes"].as_u64().unwrap_or(0)).sum();
         println!("  {:>10}  {} (untouched {} days)", gb(b), p["path"].as_str().unwrap_or(""), p["idle_days"]);
+    }
+    let chats: Vec<&Value> = v["claude_code_chats"].as_array().into_iter().flatten().collect();
+    if !chats.is_empty() {
+        println!("\nClaude Code chats (to the Recycle Bin in the app):");
+        for c in chats {
+            let p = c["project"].as_str().filter(|p| !p.is_empty()).or(c["chat_folder"].as_str()).unwrap_or("");
+            println!("  {:>10}  {:<8} {} (untouched {} days)", gb(c["bytes"].as_u64().unwrap_or(0)), c["state"].as_str().unwrap_or(""), p, c["idle_days"]);
+        }
     }
     for d in v["virtual_disks"].as_array().into_iter().flatten() {
         println!("\nVirtual disk {:>10}  {}  (compact it in the app)", gb(d["bytes"].as_u64().unwrap_or(0)), d["path"].as_str().unwrap_or(""));
@@ -263,7 +276,7 @@ fn tools() -> Value {
     json!([
         { "name": "drive_space", "description": "Size and free space of every drive on this Windows PC.",
           "inputSchema": { "type": "object", "properties": {} } },
-        { "name": "disk_report", "description": "What takes disk space on this developer PC: package and tool caches (npm, pip, Cargo, Go, NuGet, Gradle, Playwright, Hugging Face, AI editors...), Windows leftovers, old build and dependency folders in projects, git worktrees left by AI agents, and Docker/WSL virtual disks. Read-only.",
+        { "name": "disk_report", "description": "What takes disk space on this developer PC: package and tool caches (npm, pip, Cargo, Go, NuGet, Gradle, Playwright, Hugging Face, AI editors...), Windows leftovers, old build and dependency folders in projects, git worktrees left by AI agents, Claude Code chat history per project (and whether its folder still exists), and Docker/WSL virtual disks. Read-only.",
           "inputSchema": { "type": "object", "properties": {} } },
         { "name": "free_disk_space", "description": "Empty only the caches that rebuild themselves on the next install or build (never projects, worktrees, the Recycle Bin or downloads that are slow to get back). Defaults to a dry run that only reports what would be freed; pass dry_run=false to clean.",
           "inputSchema": { "type": "object", "properties": { "dry_run": { "type": "boolean", "default": true } } } },

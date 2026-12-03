@@ -34,7 +34,7 @@ Serveurs de dev, daemons de build et CLI d'agents orphelins ou inactifs pour Nod
 
 ### Disque dev
 
-Supprime node_modules, .next, target et .venv dans les projets que vous ne touchez plus, vide les caches de paquets, de shaders GPU et d'outils IA, retire les worktrees git laissés par les agents, nettoie les restes de Windows (vieux fichiers temporaires, téléchargements de mises à jour, vidages de plantage) et réduit les disques virtuels Docker et WSL. Vous voyez l'espace libre que vous aurez avant de cliquer, et les caches qui se reconstruisent seuls peuvent être vidés chaque semaine.
+Supprime node_modules, .next, target et .venv dans les projets que vous ne touchez plus, vide les caches de paquets, de shaders GPU et d'outils IA, retire les worktrees git laissés par les agents, met à la Corbeille les discussions Claude Code des projets supprimés, nettoie les restes de Windows (vieux fichiers temporaires, téléchargements de mises à jour, vidages de plantage) et réduit les disques virtuels Docker et WSL. Vous voyez l'espace libre que vous aurez avant de cliquer, et les caches qui se reconstruisent seuls peuvent être vidés chaque semaine.
 
 ### Pour les agents IA
 

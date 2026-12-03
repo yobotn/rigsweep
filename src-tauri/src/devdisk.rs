@@ -34,6 +34,9 @@ use sysinfo::{ProcessRefreshKind, ProcessesToUpdate, System, UpdateKind};
 
 use crate::util;
 
+mod chats;
+pub use chats::move_chats;
+
 const ATTR_REPARSE: u32 = 0x400;
 const ATTR_OFFLINE: u32 = 0x1000;
 const ATTR_RECALL_ON_OPEN: u32 = 0x40000;
@@ -939,7 +942,7 @@ const CACHES: &[CacheDef] = &[
     CacheDef { id: "vscode", eco: "ai", tier: "safe", how: How::Empty, busy: &["\\code.exe", "\\code - insiders.exe"] },
     CacheDef { id: "windsurf", eco: "ai", tier: "safe", how: How::Empty, busy: &["\\windsurf.exe"] },
     CacheDef { id: "claude", eco: "ai", tier: "safe", how: How::Empty, busy: &["\\anthropicclaude\\", "\\windowsapps\\claude_"] },
-    CacheDef { id: "claudehist", eco: "ai", tier: "history", how: How::Show, busy: &[] },
+    // Claude Code chats are listed per project (chats.rs), not as one cache
     // the Codex CLI also runs as node.exe …\@openai\codex\bin\codex.js
     CacheDef { id: "codex", eco: "ai", tier: "safe", how: How::Empty, busy: &["\\codex.exe", "@openai\\codex"] },
     CacheDef { id: "codexhist", eco: "ai", tier: "history", how: How::Show, busy: &[] },
@@ -1122,7 +1125,6 @@ fn cache_paths(id: &str) -> Vec<PathBuf> {
         "vscode" => electron(vec![r("Code"), r("Code - Insiders")]),
         "windsurf" => electron(vec![r("Windsurf")]),
         "claude" => electron([vec![r("Claude")], in_pkg("Claude_", "Claude")].concat()),
-        "claudehist" => vec![h(".claude\\projects"), h(".claude\\file-history")],
         "codex" => {
             let home = env_dir("CODEX_HOME").or_else(|| h(".codex"));
             let mut v: Vec<Option<PathBuf>> = ["cache", ".tmp", "tmp", "log"].iter().map(|d| home.as_ref().map(|c| c.join(d))).collect();
@@ -1421,12 +1423,15 @@ pub struct DiskReport {
     pub caches: Vec<CacheView>,
     pub projects: Vec<Project>,
     pub worktrees: Vec<Worktree>,
+    /// Claude Code chat history, per project
+    pub chats: Vec<chats::Chat>,
     pub roots: Vec<String>,
     pub home: String,
     pub cache_total: u64,
     pub project_total: u64,
     pub stale_total: u64,
     pub worktree_total: u64,
+    pub chat_total: u64,
     /// Docker Desktop and WSL virtual disks (compacted, never deleted)
     pub vdisks: Vec<VDisk>,
     pub scan_ms: u64,
@@ -1452,10 +1457,11 @@ pub fn report_folder(cfg: &Config, folder: &str) -> Result<DiskReport, String> {
 fn report_in(cfg: &Config, scope: Option<String>) -> DiskReport {
     let t0 = Instant::now();
     let hay = process_hay();
-    let (caches, (projects, wt_dirs)) = std::thread::scope(|s| {
+    let (caches, chats, (projects, wt_dirs)) = std::thread::scope(|s| {
         let c = s.spawn(|| if scope.is_some() { vec![] } else { scan_caches(cfg, &hay) });
+        let h = s.spawn(|| if scope.is_some() { vec![] } else { chats::scan(&hay) });
         let p = scan_projects(cfg, &hay);
-        (c.join().unwrap_or_default(), p)
+        (c.join().unwrap_or_default(), h.join().unwrap_or_default(), p)
     });
     let worktrees = scan_worktrees(cfg, &hay, wt_dirs);
     let sum = |p: &Project| p.items.iter().map(|i| i.bytes).sum::<u64>();
@@ -1464,11 +1470,13 @@ fn report_in(cfg: &Config, scope: Option<String>) -> DiskReport {
         project_total: projects.iter().map(sum).sum(),
         stale_total: projects.iter().filter(|p| p.stale).map(sum).sum(),
         worktree_total: worktrees.iter().map(|w| w.bytes).sum(),
+        chat_total: chats.iter().map(|c| c.bytes).sum(),
         roots: expanded_roots(cfg).iter().map(|p| p.to_string_lossy().into_owned()).collect(),
         home: std::env::var("USERPROFILE").unwrap_or_default(),
         caches,
         projects,
         worktrees,
+        chats,
         vdisks: if scope.is_some() { vec![] } else { vdisks() },
         scan_ms: t0.elapsed().as_millis() as u64,
         scope,
@@ -1477,9 +1485,9 @@ fn report_in(cfg: &Config, scope: Option<String>) -> DiskReport {
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct DiskTarget {
-    /// "cache" | "project" | "worktree"
+    /// "cache" | "project" | "worktree" | "chat"
     pub kind: String,
-    /// cache id, the project folder, or the worktree folder
+    /// cache id, the project folder, the worktree folder, or a Claude Code chat folder's name
     pub id: String,
     /// project only: the artifact folder name inside it
     #[serde(default)]
@@ -1887,6 +1895,7 @@ fn run(cfg: &Config, targets: Vec<DiskTarget>, save: &dyn Fn(&[DiskTarget])) -> 
         let label = match t.kind.as_str() {
             "cache" => format!("cache {}", t.id),
             "worktree" => format!("worktree {}", t.id),
+            "chat" => format!("Claude Code chats {}", t.id),
             _ => format!("{}\\{}", t.id, t.name),
         };
         set_job(|j| {
@@ -1912,6 +1921,35 @@ fn run(cfg: &Config, targets: Vec<DiskTarget>, save: &dyn Fn(&[DiskTarget])) -> 
                     }
                     Err(e) => r.skipped.push(format!("{}: {e}", def.id)),
                 },
+            }
+        } else if t.kind == "chat" {
+            // to the Recycle Bin: the chat folder, then the file copies its sessions kept
+            match chats::verify(&hay, &t.id) {
+                Ok((dir, hist)) => {
+                    if let Ok(mut c) = CURRENT.lock() {
+                        *c = format!("Recycle Bin: {}", dir.display());
+                    }
+                    let size = chats::size(&dir);
+                    match crate::util::recycle(&dir) {
+                        Ok(()) => {
+                            FREED.fetch_add(size, Ordering::Relaxed);
+                            for h in hist {
+                                let size = chats::size(&h);
+                                match crate::util::recycle(&h) {
+                                    Ok(()) => {
+                                        FREED.fetch_add(size, Ordering::Relaxed);
+                                    }
+                                    Err(e) => r.skipped.push(format!("{}: {e}", h.display())),
+                                }
+                            }
+                            let freed = FREED.load(Ordering::Relaxed) - before;
+                            r.cleaned.push(format!("{label} to the Recycle Bin ({:.1} MB)", freed as f64 / 1048576.0));
+                            r.done.push(format!("h|{}", t.id));
+                        }
+                        Err(e) => r.skipped.push(format!("{label}: {e}")),
+                    }
+                }
+                Err(e) => r.skipped.push(format!("{label}: {e}")),
             }
         } else if t.kind == "worktree" {
             match verify_worktree(cfg, &hay, &t) {
@@ -1981,6 +2019,7 @@ fn run(cfg: &Config, targets: Vec<DiskTarget>, save: &dyn Fn(&[DiskTarget])) -> 
             let kind = match t.kind.as_str() {
                 "cache" => CACHES.iter().find(|d| d.id == t.id).map(|d| format!("cache:{}", d.id)),
                 "worktree" => Some("worktree".into()),
+                "chat" => Some("cache:claudehist".into()),
                 _ => Some(crate::impact::dir_kind(&t.name, LEFTOVER)),
             };
             if let Some(kind) = kind {

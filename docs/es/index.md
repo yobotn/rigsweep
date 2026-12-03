@@ -34,7 +34,7 @@ Servidores dev, daemons de compilación y CLIs de agentes huérfanos o inactivos
 
 ### Disco dev
 
-Borra node_modules, .next, target y .venv de proyectos que ya no tocas, limpia cachés de paquetes, de shaders de GPU y de herramientas de IA, quita los worktrees de git que dejan los agentes, elimina restos de Windows (temporales viejos, descargas de actualizaciones, volcados de errores) y reduce los discos virtuales de Docker y WSL. Antes de hacer clic ves cuánto espacio libre te quedará, y puede vaciar cada semana las cachés que se reconstruyen solas.
+Borra node_modules, .next, target y .venv de proyectos que ya no tocas, limpia cachés de paquetes, de shaders de GPU y de herramientas de IA, quita los worktrees de git que dejan los agentes, manda a la Papelera de reciclaje los chats de Claude Code de proyectos borrados, elimina restos de Windows (temporales viejos, descargas de actualizaciones, volcados de errores) y reduce los discos virtuales de Docker y WSL. Antes de hacer clic ves cuánto espacio libre te quedará, y puede vaciar cada semana las cachés que se reconstruyen solas.
 
 ### Para agentes de IA
 

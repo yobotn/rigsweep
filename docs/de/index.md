@@ -34,7 +34,7 @@ Verwaiste und inaktive Dev-Server, Build-Daemons und Agent-CLIs in Node, Python,
 
 ### Dev-Speicher
 
-Löscht node_modules, .next, target und .venv in Projekten, die du nicht mehr anfasst, leert Paket-, GPU-Shader- und KI-Tool-Caches, entfernt Git-Worktrees, die Agents zurückgelassen haben, räumt Windows-Reste auf (alte temporäre Dateien, Update-Downloads, Absturzabbilder) und verkleinert virtuelle Docker- und WSL-Datenträger. Vor dem Klick siehst du, wie viel Platz danach frei ist, und die Caches, die sich selbst neu aufbauen, lassen sich wöchentlich automatisch leeren.
+Löscht node_modules, .next, target und .venv in Projekten, die du nicht mehr anfasst, leert Paket-, GPU-Shader- und KI-Tool-Caches, entfernt Git-Worktrees, die Agents zurückgelassen haben, verschiebt die Claude-Code-Chats gelöschter Projekte in den Papierkorb, räumt Windows-Reste auf (alte temporäre Dateien, Update-Downloads, Absturzabbilder) und verkleinert virtuelle Docker- und WSL-Datenträger. Vor dem Klick siehst du, wie viel Platz danach frei ist, und die Caches, die sich selbst neu aufbauen, lassen sich wöchentlich automatisch leeren.
 
 ### Für KI-Agents
 

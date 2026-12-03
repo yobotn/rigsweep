@@ -574,6 +574,19 @@ pub async fn move_cache(state: State<'_, AppState>, id: String, drive: String) -
     r
 }
 
+/// Move a project's Claude Code chats to the folder the project lives in now (renamed or moved).
+#[tauri::command]
+pub async fn move_claude_chats(state: State<'_, AppState>, id: String, to: String) -> R<String> {
+    let (i, t) = (id.clone(), to.clone());
+    let r = tauri::async_runtime::spawn_blocking(move || devdisk::move_chats(&i, &t)).await.map_err(err)?;
+    let db = lock(&state)?;
+    match &r {
+        Ok(dest) => db.log("gui", None, "chats_move", true, &format!("{id} -> {dest}")),
+        Err(e) => db.log("gui", None, "chats_move", false, &format!("{id} -> {to}: {e}")),
+    }
+    r
+}
+
 /// Show a folder in Explorer. A file is shown selected in its folder, never opened.
 #[tauri::command]
 pub async fn show_in_explorer(path: String) -> R<()> {
