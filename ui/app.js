@@ -1456,7 +1456,7 @@ function renderDisk() {
       const on = ks.every((k) => diskSel.has(k));
       return `<input type="checkbox" data-disk-many="${esc(ks.join("\n"))}" ${on ? "checked" : ""} aria-label="${esc(t("disk.chats.selGroup"))}" title="${esc(t("disk.chats.selGroup"))}" />`;
     };
-    html += `<tr class="group"><td colspan="5"><b>${esc(t("disk.cache.claudehist"))}</b> <span class="sub">${fmtBytes(disk.chat_total)}</span></td><td></td></tr>
+    html += `<tr class="group"><td colspan="5"><b>🗂️ ${esc(t("disk.cache.claudehist"))}</b> <span class="sub">${fmtBytes(disk.chat_total)}</span></td><td></td></tr>
       <tr><td></td><td colspan="5" class="sub">${esc(t("disk.chats.hint"))}</td></tr>`;
     for (const [title, states] of [["disk.chats.goneGroup", ["gone", "empty"]], ["disk.chats.otherGroup", ["unknown", "offline"]], ["disk.chats.hereGroup", ["here"]]]) {
       const hs = disk.chats.filter((h) => states.includes(h.state));

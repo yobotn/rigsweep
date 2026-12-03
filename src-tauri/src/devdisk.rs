@@ -1925,7 +1925,7 @@ fn run(cfg: &Config, targets: Vec<DiskTarget>, save: &dyn Fn(&[DiskTarget])) -> 
         } else if t.kind == "chat" {
             // to the Recycle Bin: the chat folder, then the file copies its sessions kept
             match chats::verify(&hay, &t.id) {
-                Ok((dir, hist)) => {
+                Ok((dir, hist, _pins)) => {
                     if let Ok(mut c) = CURRENT.lock() {
                         *c = format!("Recycle Bin: {}", dir.display());
                     }

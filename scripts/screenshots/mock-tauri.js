@@ -170,7 +170,12 @@
     cache("crashdumps", "win", "safe", 310 * 1048576), cache("recyclebin", "win", "bin", 1.8 * GB));
   const vdisks = [{ kind: "docker", name: "Docker Desktop", path: "C:\Users\dev\AppData\Local\Docker\wsl\disk\docker_data.vhdx", bytes: 31.2 * GB },
     { kind: "wsl", name: "Ubuntu-24.04", path: "C:\Users\dev\AppData\Local\wsl\ext4.vhdx", bytes: 7.2 * GB }];
-  const diskReport = { caches, projects, worktrees: [], vdisks, roots: ["C:\\Users\\dev\\code"], home: "C:\\Users\\dev",
+  const chat = (dir, state, mb, sessions, memory, idle, busy = false) => ({
+    id: dir ? "C--Users-dev-code-" + dir : "C--Users-dev-Desktop-New-folder", path: "C:\\Users\\dev\\.claude\\projects\\C--Users-dev-code-" + dir,
+    project: dir ? "C:\\Users\\dev\\code\\" + dir : "", state, bytes: mb * 1048576, sessions, memory, last_active: 0, idle_days: idle, busy });
+  const chats = [chat("shop-api", "here", 1240, 96, 12, 0, true), chat("old-landing", "gone", 310, 14, 3, 12), chat("spike-auth", "gone", 86, 5, 0, 21),
+    chat("", "unknown", 0.1, 0, 4, 40), chat("docs-site", "here", 64, 9, 2, 6)];
+  const diskReport = { caches, projects, worktrees: [], chats, chat_total: chats.reduce((a, c) => a + c.bytes, 0), vdisks, roots: ["C:\\Users\\dev\\code"], home: "C:\\Users\\dev",
     cache_total: caches.reduce((a, c) => a + c.bytes, 0), project_total: projects.reduce((a, x) => a + x.items.reduce((b, i) => b + i.bytes, 0), 0),
     stale_total: 0, worktree_total: 0, scan_ms: 4200 };
   const bitem = (key, tier, bytes) => ({ key, tier, bytes });

@@ -225,19 +225,48 @@ pub(super) fn scan(hay: &[String]) -> Vec<Chat> {
     claude_home().map(|h| scan_in(&h, hay)).unwrap_or_default()
 }
 
+/// A chat folder's name as Claude Code makes it (letters, digits and '-'), or one renamed by hand
+/// with '.' or '_'; never one Windows would read as another (a trailing dot or space, "..").
+fn chat_name_ok(id: &str) -> bool {
+    plain_segment(id)
+        && id.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.'))
+        && id.chars().any(|c| c.is_ascii_alphanumeric())
+        && !id.ends_with('.')
+}
+
+/// The folders above a chat folder, held open while it is removed or moved: each must be a real
+/// folder (not a link or junction), checked through the handle, and since the handles share no
+/// delete access, none of them can be renamed or swapped for a junction until they are dropped.
+/// That keeps the elevated app inside `~/.claude`.
+#[derive(Debug)]
+pub(super) struct Pins(#[allow(dead_code)] Vec<fs::File>);
+
+fn pin_all(dirs: &[&Path]) -> Result<Pins, String> {
+    let mut v = vec![];
+    for d in dirs {
+        v.push(super::pin_dir(d, false).ok_or_else(|| format!("{} is a link or not a folder", d.display()))?);
+    }
+    Ok(Pins(v))
+}
+
 /// Re-check a chat folder from scratch before it goes: a plain name directly in `projects`, a real
-/// folder, nothing using it. Returns the folder and its sessions' file-history folders.
-fn verify_in(home: &Path, hay: &[String], id: &str) -> Result<(PathBuf, Vec<PathBuf>), String> {
-    if !plain_segment(id) {
+/// folder, nothing using it, no links from `~/.claude` down. Returns the folder, its sessions'
+/// file-history folders, and the pins to hold until they are gone.
+fn verify_in(home: &Path, hay: &[String], id: &str) -> Result<(PathBuf, Vec<PathBuf>, Pins), String> {
+    if !chat_name_ok(id) {
         return Err("bad folder name".into());
     }
     let projects = home.join("projects");
+    let history = home.join("file-history");
     let dir = projects.join(id);
-    for p in [&projects, &dir] {
-        let m = fs::symlink_metadata(p).map_err(|_| "no longer exists")?;
-        if is_reparse(&m) || !m.is_dir() {
-            return Err("is a link or not a folder".into());
-        }
+    let mut above = vec![home, projects.as_path()];
+    if history.exists() {
+        above.push(history.as_path());
+    }
+    let pins = pin_all(&above)?;
+    let m = fs::symlink_metadata(&dir).map_err(|_| "no longer exists")?;
+    if is_reparse(&m) || !m.is_dir() {
+        return Err("is a link or not a folder".into());
     }
     let live = live_sessions(home);
     let c = scan_one(home, &dir, &Use { hay, live: &live, now: now() }).ok_or("can't be read")?;
@@ -251,21 +280,24 @@ fn verify_in(home: &Path, hay: &[String], id: &str) -> Result<(PathBuf, Vec<Path
         if !is_session_id(sid) {
             continue;
         }
-        let h = home.join("file-history").join(sid);
+        let h = history.join(sid);
         if fs::symlink_metadata(&h).is_ok_and(|m| m.is_dir() && !is_reparse(&m)) && !hist.contains(&h) {
             hist.push(h);
         }
     }
-    Ok((dir, hist))
+    Ok((dir, hist, pins))
 }
 
-pub(super) fn verify(hay: &[String], id: &str) -> Result<(PathBuf, Vec<PathBuf>), String> {
+pub(super) fn verify(hay: &[String], id: &str) -> Result<(PathBuf, Vec<PathBuf>, Pins), String> {
     verify_in(&claude_home().ok_or("no Claude Code folder")?, hay, id)
 }
 
 pub(super) fn size(p: &Path) -> u64 {
     walk(p).0
 }
+
+/// Claude Code cuts longer folder names and adds a hash this can't reproduce.
+const MAX_NAME: usize = 200;
 
 /// Move a project's chats to the folder the project lives in now (it was renamed or moved), so
 /// Claude Code's /resume lists them there. Into an existing chat folder only when nothing clashes:
@@ -277,28 +309,30 @@ fn move_in(home: &Path, hay: &[String], id: &str, to: &str) -> Result<(String, V
     if !target.is_absolute() || !target.is_dir() {
         return Err(format!("not a folder: {to}"));
     }
-    let (src, _) = verify_in(home, hay, id)?;
     let name = encode(to);
-    let dest = home.join("projects").join(&name);
+    if name.len() > MAX_NAME {
+        return Err("that folder's path is too long to move chats to".into());
+    }
     if name.eq_ignore_ascii_case(id) {
         return Err("these chats already belong to that folder".into());
     }
+    // `projects` and everything above stay pinned until the move is done
+    let (src, _, _pins) = verify_in(home, hay, id)?;
+    let dest = home.join("projects").join(&name);
     // Claude Code may be open in the new folder (the usual case after a rename): adding files next to
     // its own transcript is fine, and nothing that exists there is replaced
     if !dest.exists() {
         fs::rename(&src, &dest).map_err(|e| e.to_string())?;
         return Ok((dest.to_string_lossy().into_owned(), vec![]));
     }
-    let m = fs::symlink_metadata(&dest).map_err(|e| e.to_string())?;
-    if is_reparse(&m) || !m.is_dir() {
-        return Err("the target is a link or not a folder".into());
-    }
-    let has_files = |d: &Path| fs::read_dir(d).map(|r| r.flatten().next().is_some()).unwrap_or(false);
+    // the target is held too, so it can't be swapped for a junction while entries move into it
+    let _dest_pin = pin_all(&[&dest]).map_err(|_| "the target is a link or not a folder".to_string())?;
+    let has_files = |d: &Path| fs::read_dir(d).map(|r| r.flatten().next().is_some()).unwrap_or(true);
     let entries: Vec<fs::DirEntry> = fs::read_dir(&src).map_err(|e| e.to_string())?.flatten().collect();
     for e in &entries {
         let n = e.file_name();
         let d = dest.join(&n);
-        if !d.exists() {
+        if fs::symlink_metadata(&d).is_err() {
             continue;
         }
         let memory = n.to_string_lossy().eq_ignore_ascii_case("memory");
@@ -306,19 +340,21 @@ fn move_in(home: &Path, hay: &[String], id: &str, to: &str) -> Result<(String, V
             return Err(if memory { "both folders have Claude Code memory: merge them by hand".into() } else { format!("{} is in both", n.to_string_lossy()) });
         }
     }
-    let mut moved = vec![];
+    let mut moved: Vec<String> = vec![];
+    // a failure halfway says what already moved, so it can be put back
+    let fail = |e: String, moved: &[String]| if moved.is_empty() { e } else { format!("{e} (already moved to {}: {})", dest.display(), moved.join(", ")) };
     for e in &entries {
         let n = e.file_name();
         let d = dest.join(&n);
-        if d.exists() {
+        if fs::symlink_metadata(&d).is_ok() {
             // an empty memory folder on one side: keep the one with notes
             if has_files(&d) {
                 let _ = fs::remove_dir(e.path());
                 continue;
             }
-            fs::remove_dir(&d).map_err(|e| e.to_string())?;
+            fs::remove_dir(&d).map_err(|x| fail(x.to_string(), &moved))?;
         }
-        fs::rename(e.path(), &d).map_err(|e| e.to_string())?;
+        fs::rename(e.path(), &d).map_err(|x| fail(x.to_string(), &moved))?;
         moved.push(n.to_string_lossy().into_owned());
     }
     let _ = fs::remove_dir(&src);
@@ -442,7 +478,7 @@ mod tests {
         let gone_s = h.join("gone").to_string_lossy().into_owned();
         let id = encode(&gone_s);
         chat(&h, &id, "88888888-hist", &[&gone_s], OLD);
-        let (dir, hist) = verify_in(&h, &[], &id).unwrap();
+        let (dir, hist, _pins) = verify_in(&h, &[], &id).unwrap();
         assert_eq!(dir, h.join("projects").join(&id));
         assert_eq!(hist, vec![h.join("file-history").join("88888888-hist")]);
         for bad in ["..", "a\\b", "", "C:x"] {
@@ -450,6 +486,78 @@ mod tests {
         }
         assert!(verify_in(&h, &[], "C--not-there").is_err());
         let _ = fs::remove_dir_all(&h);
+    }
+
+    fn junction(link: &Path, to: &Path) {
+        let ok = std::process::Command::new("cmd").args(["/c", "mklink", "/J"]).arg(link).arg(to).output().is_ok_and(|o| o.status.success());
+        assert!(ok, "mklink /J {}", link.display());
+    }
+
+    #[test]
+    fn links_above_a_chat_folder_are_refused() {
+        let h = home("links");
+        let gone_s = h.join("gone").to_string_lossy().into_owned();
+        let id = encode(&gone_s);
+        chat(&h, &id, "cccccccc-link", &[&gone_s], OLD);
+        // file-history swapped for a junction to a folder outside ~/.claude
+        let outside = h.join("outside");
+        fs::create_dir_all(outside.join("cccccccc-link")).unwrap();
+        fs::remove_dir_all(h.join("file-history")).unwrap();
+        junction(&h.join("file-history"), &outside);
+        assert!(verify_in(&h, &[], &id).unwrap_err().contains("link"));
+        fs::remove_dir(h.join("file-history")).unwrap();
+        // projects itself a junction
+        let real = h.join("real-projects");
+        fs::rename(h.join("projects"), &real).unwrap();
+        junction(&h.join("projects"), &real);
+        assert!(verify_in(&h, &[], &id).unwrap_err().contains("link"));
+        assert!(move_in(&h, &[], &id, &h.to_string_lossy()).is_err());
+        let _ = fs::remove_dir(h.join("projects"));
+        let _ = fs::remove_dir_all(&h);
+    }
+
+    #[test]
+    fn pinned_parents_still_let_the_chat_folder_go() {
+        let h = home("pinned");
+        let gone_s = h.join("gone").to_string_lossy().into_owned();
+        let id = encode(&gone_s);
+        chat(&h, &id, "dddddddd-pin1", &[&gone_s], OLD);
+        let (dir, hist, pins) = verify_in(&h, &[], &id).unwrap();
+        // what a move to the Recycle Bin does: the folder leaves its parent, which stays held
+        let away = std::env::temp_dir().join(format!("rigsweep-chats-away-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&away);
+        fs::rename(&dir, &away).unwrap();
+        fs::rename(&hist[0], away.join("hist")).unwrap();
+        assert!(fs::rename(h.join("projects"), h.join("swapped")).is_err(), "a pinned parent can't be renamed");
+        drop(pins);
+        let _ = fs::remove_dir_all(&away);
+        let _ = fs::remove_dir_all(&h);
+    }
+
+    /// Puts a tiny test folder in the Recycle Bin: run by hand (cargo test -- --ignored recycle_while_pinned)
+    #[test]
+    #[ignore]
+    fn recycle_while_pinned() {
+        let h = home("recycle");
+        let gone_s = h.join("gone").to_string_lossy().into_owned();
+        let id = encode(&gone_s);
+        chat(&h, &id, "eeeeeeee-bin1", &[&gone_s], OLD);
+        let (dir, hist, _pins) = verify_in(&h, &[], &id).unwrap();
+        crate::util::recycle(&dir).unwrap();
+        crate::util::recycle(&hist[0]).unwrap();
+        assert!(!dir.exists() && !hist[0].exists());
+        drop(_pins);
+        let _ = fs::remove_dir_all(&h);
+    }
+
+    #[test]
+    fn chat_folder_names() {
+        for ok in ["C--Users-dev-app", "C--Users-dev-app.bak", "D--x_y"] {
+            assert!(chat_name_ok(ok), "{ok}");
+        }
+        for bad in ["", ".", "..", "...", "C--a.", "C--a ", "a\\b", "a/b", "C:x", "-.-."] {
+            assert!(!chat_name_ok(bad), "{bad:?}");
+        }
     }
 
     #[test]
