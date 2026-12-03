@@ -504,7 +504,7 @@ function showTab(name) {
   if (name === "processes") { loadProcesses(); procTimer = setInterval(() => $("#proc-auto").checked && document.visibilityState === "visible" && loadProcesses(), liveMs()); }
   if (LIVE_TABS.has(name) && !document.hidden) queueMicrotask(renderLive); // after the script has loaded (renderLive uses later bindings)
   if (name === "dashboard") { loadDashboard(); procTimer = setInterval(() => document.visibilityState === "visible" && loadDashboard(), liveMs() * 2); }
-  if (name === "disk") renderDiskAuto();
+  if (name === "disk") { renderDiskAuto(); if (disk) renderXmOffer(); }
   if (name === "tweaks" && state) markDriftSeen(); // the ↻ counts on the page show what Windows reverted
   refreshTab(name, "open"); // cleanup, browser, startup, disk: rescan if the last scan is old
   if (name === "report") loadSnapshots();
@@ -1304,6 +1304,7 @@ function renderDisk() {
   renderDiskJob();
   renderDiskView();
   if (!disk) return;
+  renderXmOffer();
   if (diskView === "excluded") return renderDiskExcluded();
   const picked = diskRows().filter((r) => diskSel.has(r.k)).reduce((a, r) => a + r.bytes, 0);
   renderDiskScope();
@@ -2695,13 +2696,44 @@ async function loadXm() {
   $("#xm-status").textContent = t(xmOn ? "xm.on" : "xm.off");
   $("#btn-xm").textContent = t(xmOn ? "xm.remove" : "xm.add");
 }
-$("#btn-xm").onclick = async (e) => {
-  const on = !xmOn, btn = e.target.closest("button");
-  if (on && !(await modal(t("xm.title"), `<p>${esc(t("xm.confirm", { v: t("xm.verb") }))}</p>`, { okText: t("xm.add") }))) return;
+// turns the entry on or off; turning it on asks first, as every change to the system does
+async function setXm(on, btn) {
+  if (on && !(await modal(t("xm.title"), `<p>${esc(t("xm.confirm", { v: t("xm.verb") }))}</p>`, { okText: t("xm.add") }))) return false;
   busy(btn, true);
   try { xmOn = await call("set_explorer_menu", { on, label: t("xm.verb") }); } catch {} finally { busy(btn, false); }
   loadXm();
-};
+  return true;
+}
+$("#btn-xm").onclick = (e) => setXm(!xmOn, e.target.closest("button"));
+
+// Offered once, on Dev Disk after a scan with results: most people never open Settings > Dev Disk.
+// It counts as offered the first time it shows, and comes back on this page until answered or the app closes.
+let xmOffer = "unknown"; // unknown → hidden | showing
+async function renderXmOffer() {
+  const el = $("#disk-xm-offer");
+  if (xmOffer === "unknown") {
+    if (safeGet("xmOffered") || currentTab !== "disk" || diskScope || !disk || !(disk.cache_total + disk.project_total > 0)) return;
+    xmOffer = "hidden";
+    let on = true;
+    try { on = await invoke("explorer_menu_status"); } catch {}
+    if (on) { safeSet("xmOffered", "1"); return; }
+    xmOn = false;
+    xmOffer = "showing";
+    safeSet("xmOffered", "1");
+  }
+  const show = xmOffer === "showing" && currentTab === "disk" && !diskScope;
+  el.classList.toggle("hidden", !show);
+  if (show) el.innerHTML = `<span>${esc(t("xm.offer", { v: t("xm.verb") }))}</span>
+    <button class="small primary" data-icon="folder" id="btn-xm-offer-add">${esc(t("xm.add"))}</button>
+    <button class="small ghost" id="btn-xm-offer-no">${esc(t("xm.noThanks"))}</button>`;
+}
+$("#disk-xm-offer").addEventListener("click", async (e) => {
+  const add = e.target.closest("#btn-xm-offer-add"), no = e.target.closest("#btn-xm-offer-no");
+  if (!add && !no) return;
+  if (add && !(await setXm(true, add))) return; // cancelled in the dialog: the offer stays up
+  xmOffer = "hidden";
+  renderXmOffer();
+});
 
 async function loadAv() {
   try { avState = await invoke("defender_self_status"); } catch { avState = null; }

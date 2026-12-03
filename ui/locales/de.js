@@ -519,6 +519,8 @@ I18N["de"] = {
     "xm.off": "Nicht im Menü.",
     "xm.add": "Zum Menü hinzufügen",
     "xm.remove": "Aus dem Menü entfernen",
+    "xm.offer": "Jeden Ordner direkt im Explorer prüfen: mit der rechten Maustaste darauf klicken und „{v}“ wählen.",
+    "xm.noThanks": "Nein danke",
     "xm.confirm": "„{v}“ zum Ordner-Kontextmenü im Explorer hinzufügen? Du kannst den Eintrag hier jederzeit entfernen, und beim Deinstallieren von RigSweep wird er ebenfalls entfernt.",
     "disk.caches": "📦 Paket-Caches",
     "disk.projects": "🗂️ Projekte",

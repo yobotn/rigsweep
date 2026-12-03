@@ -565,6 +565,8 @@ const I18N = {
     "xm.off": "Not in the menu.",
     "xm.add": "Add to the menu",
     "xm.remove": "Remove from the menu",
+    "xm.offer": "Scan any folder straight from File Explorer: right-click it and pick “{v}”.",
+    "xm.noThanks": "No thanks",
     "xm.confirm": "Add “{v}” to the folder menu in File Explorer? You can remove it here any time, and uninstalling RigSweep removes it too.",
     "disk.caches": "📦 Package caches",
     "disk.projects": "🗂️ Projects",

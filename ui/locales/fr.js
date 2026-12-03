@@ -519,6 +519,8 @@ I18N["fr"] = {
     "xm.off": "Absent du menu.",
     "xm.add": "Ajouter au menu",
     "xm.remove": "Retirer du menu",
+    "xm.offer": "Analysez n’importe quel dossier depuis l’Explorateur de fichiers : clic droit dessus, puis « {v} ».",
+    "xm.noThanks": "Non merci",
     "xm.confirm": "Ajouter « {v} » au menu des dossiers de l’Explorateur de fichiers ? Vous pouvez le retirer ici à tout moment, et la désinstallation de RigSweep le retire aussi.",
     "disk.caches": "📦 Caches de paquets",
     "disk.projects": "🗂️ Projets",
