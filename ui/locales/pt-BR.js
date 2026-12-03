@@ -632,7 +632,7 @@ I18N["pt-BR"] = {
     "disk.selAllTip": "Marca tudo, menos os worktrees do Git e as conversas do Claude Code: marque-os um a um ou pela caixa do grupo",
     "disk.wt.selGroup": "Selecionar todos os worktrees deste grupo",
     "disk.tier.chat": "para a Lixeira",
-    "disk.chats.hint": "As conversas do Claude Code de cada projeto, com as cópias de arquivos que o Claude Code guarda para desfazer as alterações dele. Elas vão para a Lixeira, de onde você pode restaurá-las. O próprio Claude Code apaga conversas com mais de 30 dias (a configuração cleanupPeriodDays). Nada aqui vem marcado.",
+    "disk.chats.hint": "As conversas do Claude Code de cada projeto, com as cópias de arquivos que o Claude Code guarda para desfazer as alterações dele. Elas vão para a Lixeira, de onde você pode restaurá-las. Por padrão, o próprio Claude Code apaga conversas com mais de 30 dias (a configuração cleanupPeriodDays). Nada aqui vem marcado.",
     "disk.chats.goneGroup": "A pasta do projeto não existe mais",
     "disk.chats.otherGroup": "Pasta do projeto desconhecida",
     "disk.chats.hereGroup": "Projetos neste PC",

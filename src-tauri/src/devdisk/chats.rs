@@ -269,8 +269,9 @@ pub(super) fn size(p: &Path) -> u64 {
 
 /// Move a project's chats to the folder the project lives in now (it was renamed or moved), so
 /// Claude Code's /resume lists them there. Into an existing chat folder only when nothing clashes:
-/// two memory folders with notes in both are refused, never merged.
-fn move_in(home: &Path, hay: &[String], id: &str, to: &str) -> Result<String, String> {
+/// two memory folders with notes in both are refused, never merged. Returns the chat folder they
+/// are in now and what was moved (empty: the whole folder was renamed), for History: that is the way back.
+fn move_in(home: &Path, hay: &[String], id: &str, to: &str) -> Result<(String, Vec<String>), String> {
     let to = to.trim().trim_matches('"').trim_end_matches(['\\', '/']);
     let target = Path::new(to);
     if !target.is_absolute() || !target.is_dir() {
@@ -286,7 +287,7 @@ fn move_in(home: &Path, hay: &[String], id: &str, to: &str) -> Result<String, St
     // its own transcript is fine, and nothing that exists there is replaced
     if !dest.exists() {
         fs::rename(&src, &dest).map_err(|e| e.to_string())?;
-        return Ok(dest.to_string_lossy().into_owned());
+        return Ok((dest.to_string_lossy().into_owned(), vec![]));
     }
     let m = fs::symlink_metadata(&dest).map_err(|e| e.to_string())?;
     if is_reparse(&m) || !m.is_dir() {
@@ -305,6 +306,7 @@ fn move_in(home: &Path, hay: &[String], id: &str, to: &str) -> Result<String, St
             return Err(if memory { "both folders have Claude Code memory: merge them by hand".into() } else { format!("{} is in both", n.to_string_lossy()) });
         }
     }
+    let mut moved = vec![];
     for e in &entries {
         let n = e.file_name();
         let d = dest.join(&n);
@@ -317,12 +319,13 @@ fn move_in(home: &Path, hay: &[String], id: &str, to: &str) -> Result<String, St
             fs::remove_dir(&d).map_err(|e| e.to_string())?;
         }
         fs::rename(e.path(), &d).map_err(|e| e.to_string())?;
+        moved.push(n.to_string_lossy().into_owned());
     }
     let _ = fs::remove_dir(&src);
-    Ok(dest.to_string_lossy().into_owned())
+    Ok((dest.to_string_lossy().into_owned(), moved))
 }
 
-pub fn move_chats(id: &str, to: &str) -> Result<String, String> {
+pub fn move_chats(id: &str, to: &str) -> Result<(String, Vec<String>), String> {
     move_in(&claude_home().ok_or("no Claude Code folder")?, &super::process_hay(), id, to)
 }
 
@@ -461,7 +464,9 @@ mod tests {
         fs::write(src.join("memory").join("MEMORY.md"), "notes").unwrap();
         backdate(&src.join("memory").join("MEMORY.md"), OLD);
         // no chat folder there yet: the folder is renamed
-        let dest = PathBuf::from(move_in(&h, &[], &old_id, &format!("\"{new_s}\\\"")).unwrap());
+        let (dest, moved) = move_in(&h, &[], &old_id, &format!("\"{new_s}\\\"")).unwrap();
+        let dest = PathBuf::from(dest);
+        assert!(moved.is_empty(), "renamed as a whole");
         assert_eq!(dest, h.join("projects").join(encode(&new_s)));
         assert!(dest.join("memory").join("MEMORY.md").is_file() && !src.exists());
         // into an existing one: merged; a second memory with notes is refused, nothing moved
@@ -472,7 +477,8 @@ mod tests {
         assert!(move_in(&h, &[], &old_id, &new_s).unwrap_err().contains("memory"));
         assert!(src2.join("aaaaaaaa-mov2.jsonl").is_file());
         fs::remove_dir_all(src2.join("memory")).unwrap();
-        move_in(&h, &[], &old_id, &new_s).unwrap();
+        let (_, moved) = move_in(&h, &[], &old_id, &new_s).unwrap();
+        assert!(moved.contains(&"aaaaaaaa-mov2.jsonl".to_string()), "{moved:?}");
         assert!(dest.join("aaaaaaaa-mov2.jsonl").is_file() && dest.join("99999999-mov1.jsonl").is_file() && !src2.exists());
         // Claude Code running in the new folder doesn't block it
         let src3 = chat(&h, &old_id, "bbbbbbbb-mov3", &[&old_s], OLD);

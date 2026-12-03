@@ -632,7 +632,7 @@ I18N["ko"] = {
     "disk.selAllTip": "Git 작업 트리와 Claude Code 채팅을 뺀 모든 항목을 선택합니다. 이들은 하나씩 또는 그룹 확인란으로 선택하세요",
     "disk.wt.selGroup": "이 그룹의 작업 트리 모두 선택",
     "disk.tier.chat": "휴지통으로",
-    "disk.chats.hint": "프로젝트별 Claude Code 채팅과, Claude Code가 편집을 되돌리려고 보관하는 파일 사본입니다. 휴지통으로 옮겨지므로 거기서 복원할 수 있습니다. 30일이 지난 채팅은 Claude Code가 직접 삭제합니다(cleanupPeriodDays 설정). 여기서는 아무것도 미리 선택되지 않습니다.",
+    "disk.chats.hint": "프로젝트별 Claude Code 채팅과, Claude Code가 편집을 되돌리려고 보관하는 파일 사본입니다. 휴지통으로 옮겨지므로 거기서 복원할 수 있습니다. 기본적으로 30일이 지난 채팅은 Claude Code가 직접 삭제합니다(cleanupPeriodDays 설정). 여기서는 아무것도 미리 선택되지 않습니다.",
     "disk.chats.goneGroup": "프로젝트 폴더가 없음",
     "disk.chats.otherGroup": "프로젝트 폴더를 알 수 없음",
     "disk.chats.hereGroup": "이 PC의 프로젝트",

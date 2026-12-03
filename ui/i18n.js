@@ -678,7 +678,7 @@ const I18N = {
     "disk.selAllTip": "Ticks everything except git worktrees and Claude Code chats: tick those by hand or with their group's checkbox",
     "disk.wt.selGroup": "Select every worktree in this group",
     "disk.tier.chat": "to the Recycle Bin",
-    "disk.chats.hint": "Each project's Claude Code chats, with the file copies Claude Code keeps to rewind its edits. They go to the Recycle Bin, so you can restore them. Claude Code deletes chats older than 30 days on its own (its cleanupPeriodDays setting). Nothing here is ticked for you.",
+    "disk.chats.hint": "Each project's Claude Code chats, with the file copies Claude Code keeps to rewind its edits. They go to the Recycle Bin, so you can restore them. By default Claude Code deletes chats older than 30 days on its own (its cleanupPeriodDays setting). Nothing here is ticked for you.",
     "disk.chats.goneGroup": "Project folder is gone",
     "disk.chats.otherGroup": "Project folder not known",
     "disk.chats.hereGroup": "Projects on this PC",

@@ -632,7 +632,7 @@ I18N["it"] = {
     "disk.selAllTip": "Seleziona tutto tranne i worktree Git e le chat di Claude Code: selezionali uno per uno o con la casella del loro gruppo",
     "disk.wt.selGroup": "Seleziona tutti i worktree di questo gruppo",
     "disk.tier.chat": "nel Cestino",
-    "disk.chats.hint": "Le chat di Claude Code di ogni progetto, con le copie dei file che Claude Code conserva per annullare le sue modifiche. Vanno nel Cestino, da cui puoi ripristinarle. Claude Code elimina da solo le chat più vecchie di 30 giorni (la sua impostazione cleanupPeriodDays). Qui non viene selezionato nulla al posto tuo.",
+    "disk.chats.hint": "Le chat di Claude Code di ogni progetto, con le copie dei file che Claude Code conserva per annullare le sue modifiche. Vanno nel Cestino, da cui puoi ripristinarle. Per impostazione predefinita, Claude Code elimina da solo le chat più vecchie di 30 giorni (la sua impostazione cleanupPeriodDays). Qui non viene selezionato nulla al posto tuo.",
     "disk.chats.goneGroup": "La cartella del progetto non esiste più",
     "disk.chats.otherGroup": "Cartella del progetto sconosciuta",
     "disk.chats.hereGroup": "Progetti su questo PC",

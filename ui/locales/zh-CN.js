@@ -632,7 +632,7 @@ I18N["zh-CN"] = {
     "disk.selAllTip": "勾选除 Git 工作树和 Claude Code 聊天以外的全部项目：这些请逐个勾选，或用其分组的复选框",
     "disk.wt.selGroup": "选择此分组中的所有工作树",
     "disk.tier.chat": "移到回收站",
-    "disk.chats.hint": "每个项目的 Claude Code 聊天，以及 Claude Code 为撤销其修改而保留的文件副本。它们会移到回收站，可以从那里还原。超过 30 天的聊天由 Claude Code 自行删除（cleanupPeriodDays 设置）。这里不会替你预先勾选任何项。",
+    "disk.chats.hint": "每个项目的 Claude Code 聊天，以及 Claude Code 为撤销其修改而保留的文件副本。它们会移到回收站，可以从那里还原。默认情况下，超过 30 天的聊天由 Claude Code 自行删除（cleanupPeriodDays 设置）。这里不会替你预先勾选任何项。",
     "disk.chats.goneGroup": "项目文件夹已不存在",
     "disk.chats.otherGroup": "项目文件夹未知",
     "disk.chats.hereGroup": "此电脑上的项目",

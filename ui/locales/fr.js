@@ -632,7 +632,7 @@ I18N["fr"] = {
     "disk.selAllTip": "Coche tout sauf les worktrees Git et les discussions Claude Code : coche-les un par un ou avec la case de leur groupe",
     "disk.wt.selGroup": "Sélectionner tous les worktrees de ce groupe",
     "disk.tier.chat": "vers la Corbeille",
-    "disk.chats.hint": "Les discussions Claude Code de chaque projet, avec les copies de fichiers que Claude Code garde pour annuler ses modifications. Elles vont dans la Corbeille, d’où vous pouvez les restaurer. Claude Code supprime lui-même les discussions de plus de 30 jours (son paramètre cleanupPeriodDays). Rien n’est coché pour vous ici.",
+    "disk.chats.hint": "Les discussions Claude Code de chaque projet, avec les copies de fichiers que Claude Code garde pour annuler ses modifications. Elles vont dans la Corbeille, d’où vous pouvez les restaurer. Par défaut, Claude Code supprime lui-même les discussions de plus de 30 jours (son paramètre cleanupPeriodDays). Rien n’est coché pour vous ici.",
     "disk.chats.goneGroup": "Le dossier du projet n’existe plus",
     "disk.chats.otherGroup": "Dossier du projet inconnu",
     "disk.chats.hereGroup": "Projets sur ce PC",

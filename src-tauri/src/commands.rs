@@ -580,11 +580,13 @@ pub async fn move_claude_chats(state: State<'_, AppState>, id: String, to: Strin
     let (i, t) = (id.clone(), to.clone());
     let r = tauri::async_runtime::spawn_blocking(move || devdisk::move_chats(&i, &t)).await.map_err(err)?;
     let db = lock(&state)?;
+    // what was moved, so History says exactly what to move back
     match &r {
-        Ok(dest) => db.log("gui", None, "chats_move", true, &format!("{id} -> {dest}")),
+        Ok((dest, moved)) if moved.is_empty() => db.log("gui", None, "chats_move", true, &format!("{id} -> {dest} (folder renamed)")),
+        Ok((dest, moved)) => db.log("gui", None, "chats_move", true, &format!("{id} -> {dest}: {}", moved.join(", "))),
         Err(e) => db.log("gui", None, "chats_move", false, &format!("{id} -> {to}: {e}")),
     }
-    r
+    r.map(|(dest, _)| dest)
 }
 
 /// Show a folder in Explorer. A file is shown selected in its folder, never opened.

@@ -632,7 +632,7 @@ I18N["es"] = {
     "disk.selAllTip": "Marca todo excepto los worktrees de Git y los chats de Claude Code: márcalos uno a uno o con la casilla de su grupo",
     "disk.wt.selGroup": "Seleccionar todos los worktrees de este grupo",
     "disk.tier.chat": "a la Papelera de reciclaje",
-    "disk.chats.hint": "Los chats de Claude Code de cada proyecto, con las copias de archivos que Claude Code guarda para deshacer sus cambios. Van a la Papelera de reciclaje, desde donde puedes restaurarlos. Claude Code borra por su cuenta los chats de más de 30 días (su opción cleanupPeriodDays). Aquí no se marca nada por ti.",
+    "disk.chats.hint": "Los chats de Claude Code de cada proyecto, con las copias de archivos que Claude Code guarda para deshacer sus cambios. Van a la Papelera de reciclaje, desde donde puedes restaurarlos. De forma predeterminada, Claude Code borra por su cuenta los chats de más de 30 días (su opción cleanupPeriodDays). Aquí no se marca nada por ti.",
     "disk.chats.goneGroup": "La carpeta del proyecto ya no existe",
     "disk.chats.otherGroup": "Carpeta del proyecto desconocida",
     "disk.chats.hereGroup": "Proyectos en este equipo",

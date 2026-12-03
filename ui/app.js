@@ -1461,8 +1461,10 @@ function renderDisk() {
     for (const [title, states] of [["disk.chats.goneGroup", ["gone", "empty"]], ["disk.chats.otherGroup", ["unknown", "offline"]], ["disk.chats.hereGroup", ["here"]]]) {
       const hs = disk.chats.filter((h) => states.includes(h.state));
       if (!hs.length) continue;
-      html += `<tr class="group"><td>${chatChk(hs)}</td><td colspan="2">${esc(t(title))}</td><td class="num sub">${fmtBytes(hs.reduce((a, h) => a + h.bytes, 0))}</td><td></td>
-        <td><div class="row-acts">${groupBtn(dRows.filter((r) => r.h && hs.includes(r.h)))}</div></td></tr>`
+      // one click for the whole group only where the folder is gone; chats of projects still here go one by one
+      const many = states.includes("gone");
+      html += `<tr class="group"><td>${many ? chatChk(hs) : ""}</td><td colspan="2">${esc(t(title))}</td><td class="num sub">${fmtBytes(hs.reduce((a, h) => a + h.bytes, 0))}</td><td></td>
+        <td><div class="row-acts">${many ? groupBtn(dRows.filter((r) => r.h && hs.includes(r.h))) : ""}</div></td></tr>`
         + [...hs].sort(chatOrder).map(chatRow).join("");
     }
   }

@@ -632,7 +632,7 @@ I18N["ja"] = {
     "disk.selAllTip": "Git ワークツリーと Claude Code のチャット以外をすべて選択します。これらは個別に、またはグループのチェック ボックスで選択してください",
     "disk.wt.selGroup": "このグループのワークツリーをすべて選択",
     "disk.tier.chat": "ごみ箱へ",
-    "disk.chats.hint": "プロジェクトごとの Claude Code のチャットと、Claude Code が編集を巻き戻すために保存しているファイルのコピーです。ごみ箱に移されるので、そこから復元できます。30 日より古いチャットは Claude Code 自身が削除します (cleanupPeriodDays 設定)。ここでは何も自動で選択されません。",
+    "disk.chats.hint": "プロジェクトごとの Claude Code のチャットと、Claude Code が編集を巻き戻すために保存しているファイルのコピーです。ごみ箱に移されるので、そこから復元できます。既定では、30 日より古いチャットは Claude Code 自身が削除します (cleanupPeriodDays 設定)。ここでは何も自動で選択されません。",
     "disk.chats.goneGroup": "プロジェクト フォルダーがありません",
     "disk.chats.otherGroup": "プロジェクト フォルダーが不明",
     "disk.chats.hereGroup": "この PC 上のプロジェクト",

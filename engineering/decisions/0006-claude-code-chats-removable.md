@@ -35,4 +35,6 @@ Codex sessions and Cursor's chat database stay shown-only: both apps keep their 
 
 - Space comes back when the Recycle Bin is emptied, so it isn't counted on the drive meters before then.
 - A wrong "folder gone" (a drive that isn't connected) is shown as "drive not connected" instead.
-- The move changes only files under `~/.claude/projects`, and is logged to History.
+- The move changes only files under `~/.claude/projects`. History logs the folder it went to and every entry
+  moved into it, which is the way back (move them to the old chat folder by hand).
+- One click for a whole group only where the project folder is gone; chats of projects still on disk go one by one.
