@@ -93,6 +93,8 @@ Chats are filed by folder path. After you rename or move a project, Claude Code 
 
 [RigSweep](https://rigsweep.com/) is a free, open-source Windows app. Its Dev Disk tab has a "Claude Code chats & file history" section with one row per project.
 
+![RigSweep Dev Disk: Claude Code chats per project, grouped by whether the project folder is gone, unknown or still on this PC, with sizes, chat and memory counts, and Clean and Move buttons](https://rigsweep.com/screenshots/disk-chats.png)
+
 - Each row shows the size (chats plus their file history), the number of sessions and memory notes, when it was last used, and whether the project folder is still there, gone, or on a drive that isn't connected.
 - The project folder is read from the transcripts with the same name check as the script above, so folders the agent moved into don't count.
 - A project where Claude Code is running, or wrote in the last 30 minutes, is locked.

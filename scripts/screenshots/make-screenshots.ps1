@@ -51,6 +51,8 @@ if ($Langs -contains "en") {
   $pro = "&prefs=" + [Uri]::EscapeDataString('{"mode":"pro"}')
   foreach ($tab in "processes", "gpu", "network", "hardware") { Shot "en" $tab "$tab.png" $pro }
   Shot "en" "finders" "finders.png" "&scan=finders"
+  # the Claude Code chat history guide shows the chats section of Dev Disk
+  Shot "en" "disk" "disk-chats.png" "&scrollto=chats"
 }
 # the homepage shows these Dashboards to Spanish and French visitors
 foreach ($lang in "es", "fr") { if ($Langs -contains $lang) { Shot $lang "dashboard" "dashboard-$lang.png" } }
