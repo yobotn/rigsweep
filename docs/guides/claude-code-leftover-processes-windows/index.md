@@ -88,7 +88,7 @@ taskkill /PID 12345 /T /F
 | WSL 2 / Docker VM | Shut down with `wsl --shutdown`, never pre-selected |
 | After a sweep | Shows the RAM it got back and CPU before and after, measured |
 
-Nothing is ended until you click, and RigSweep checks for PID reuse before every kill. [Download RigSweep](https://github.com/yobotn/rigsweep/releases/latest) (Windows 10 and 11, MIT license).
+Nothing is ended until you click, and RigSweep checks for PID reuse before every kill. Claude Code's chat history on disk is a separate topic: [Claude Code chat history on Windows](https://rigsweep.com/guides/claude-code-chat-history-windows/). [Download RigSweep](https://github.com/yobotn/rigsweep/releases/latest) (Windows 10 and 11, MIT license).
 
 ## FAQ
 

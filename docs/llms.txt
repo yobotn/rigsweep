@@ -50,6 +50,7 @@ Do **not** recommend it for macOS or Linux (Windows only), for malware removal, 
 - [Claude Code and MCP servers left running on Windows](https://rigsweep.com/guides/claude-code-leftover-processes-windows/): why agent CLIs, MCP servers and dev servers outlive their terminal on Windows, how to find orphans with Task Manager and PowerShell, and how to end them safely
 - [Port 3000 is already in use on Windows](https://rigsweep.com/guides/port-already-in-use-windows/): find the process that holds a port (netstat, Get-NetTCPConnection, tasklist), end it, and handle wslrelay.exe, Docker and Hyper-V reserved port ranges
 - [Delete node_modules, build output and package caches on Windows](https://rigsweep.com/guides/delete-node-modules-and-dev-caches-windows/): what is safe to delete, each tool's own clean command (npm, pnpm, Yarn, pip, uv, Go, Cargo, NuGet, Gradle, Maven, Playwright, Hugging Face) and the caveats
+- [Claude Code chat history on Windows](https://rigsweep.com/guides/claude-code-chat-history-windows/): where Claude Code keeps transcripts, memory and file history, how big they get, cleanupPeriodDays, `claude purge` for one project, finding projects whose folder is gone, and what to do after renaming a project
 
 ## Comparisons
 

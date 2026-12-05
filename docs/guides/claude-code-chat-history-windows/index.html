@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Claude Code chat history on Windows: where it's stored, how to clean it · RigSweep</title>
+  <meta name="description" content="Where Claude Code keeps chat transcripts, memory and file history on Windows, how big they get, how the 30-day cleanup works, and how to delete one project's chats with claude purge or move them after renaming a project." />
+  <link rel="canonical" href="https://rigsweep.com/guides/claude-code-chat-history-windows/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="RigSweep" />
+  <meta property="og:title" content="Claude Code chat history on Windows: where it's stored, how to clean it · RigSweep" />
+  <meta property="og:description" content="Where Claude Code keeps chat transcripts, memory and file history on Windows, how big they get, how the 30-day cleanup works, and how to delete one project's chats with claude purge or move them after renaming a project." />
+  <meta property="og:url" content="https://rigsweep.com/guides/claude-code-chat-history-windows/" />
+  <meta property="og:image" content="https://rigsweep.com/social.png?v=039d78cc" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#0b0e13" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=527e09ea" />
+  <link rel="alternate" type="text/plain" href="https://rigsweep.com/llms.txt" title="llms.txt" />
+  <link rel="alternate" type="application/rss+xml" href="https://rigsweep.com/guides/feed.xml" title="RigSweep guides" />
+  <style>
+    :root { --bg: #0b0e13; --panel: #141922; --border: #262e3f; --text: #e8ebf1; --muted: #a3abbd; --accent: #22c55e; color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.7 "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif; }
+    a { color: var(--accent); }
+    code { font-family: Consolas, ui-monospace, monospace; font-size: .9em; background: var(--panel); border-radius: 5px; padding: 1px 6px; overflow-wrap: anywhere; }
+    .wrap { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+    nav { border-bottom: 1px solid var(--border); }
+    nav .wrap { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 60px; font-size: 14px; flex-wrap: wrap; }
+    nav .logo { font-weight: 700; font-size: 18px; color: var(--text); text-decoration: none; }
+    nav .links { display: flex; gap: 16px; flex-wrap: wrap; }
+    nav .links a { color: var(--muted); text-decoration: none; }
+    main { padding: 32px 16px 24px; }
+    .crumbs { font-size: 14px; color: var(--muted); margin-bottom: 16px; }
+    .crumbs a { color: var(--muted); }
+    h1 { font-size: clamp(30px, 5vw, 42px); line-height: 1.15; margin: 0 0 16px; letter-spacing: -0.015em; }
+    h2 { font-size: 22px; margin: 36px 0 8px; }
+    h3 { font-size: 17px; margin: 24px 0 6px; }
+    p, li { color: var(--muted); }
+    strong { color: var(--text); }
+    pre { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; overflow-x: auto; }
+    pre code { background: none; padding: 0; overflow-wrap: normal; }
+    .tw { overflow-x: auto; margin: 16px 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.5; }
+    th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    thead th { color: var(--text); border-bottom-color: var(--muted); }
+    tbody th { color: var(--text); font-weight: 600; }
+    td { color: var(--muted); }
+    .note { font-size: 14px; }
+    figure { margin: 20px 0; }
+    figure img { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: 8px; }
+    figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+    .date { font-size: 14px; color: var(--muted); margin: -8px 0 16px; }
+    footer { margin-top: 48px; padding: 24px 16px 40px; border-top: 1px solid var(--border); color: var(--muted); font-size: 14px; }
+  </style>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "headline": "Claude Code chat history on Windows: where it's stored and how to clean it",
+      "description": "Where Claude Code keeps chat transcripts, memory and file history on Windows, how big they get, how the 30-day cleanup works, and how to delete one project's chats with claude purge or move them after renaming a project.",
+      "url": "https://rigsweep.com/guides/claude-code-chat-history-windows/",
+      "mainEntityOfPage": "https://rigsweep.com/guides/claude-code-chat-history-windows/",
+      "inLanguage": "en",
+      "datePublished": "2026-12-05",
+      "dateModified": "2026-12-05",
+      "author": {
+        "@type": "Person",
+        "name": "yobotn",
+        "url": "https://github.com/yobotn"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "@id": "https://rigsweep.com/#org",
+        "name": "RigSweep",
+        "url": "https://rigsweep.com/",
+        "logo": "https://rigsweep.com/icon.png"
+      },
+      "about": {
+        "@type": "SoftwareApplication",
+        "@id": "https://rigsweep.com/#app",
+        "name": "RigSweep",
+        "operatingSystem": "Windows 10, Windows 11",
+        "applicationCategory": "DeveloperApplication"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://rigsweep.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://rigsweep.com/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Claude Code chat history",
+          "item": "https://rigsweep.com/guides/claude-code-chat-history-windows/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Where does Claude Code store chat history on Windows?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "In %USERPROFILE%\\.claude\\projects, one folder per project folder you started Claude Code in, with one .jsonl transcript per session. Copies of files Claude edited, used to rewind, are in %USERPROFILE%\\.claude\\file-history. CLAUDE_CONFIG_DIR moves the whole .claude folder."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does Claude Code delete old chats by itself?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. It deletes transcripts, file history and other session data older than cleanupPeriodDays, 30 days by default, in a background sweep after a session starts. The memory folder of each project is not part of that sweep."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is it safe to delete the .claude\\projects folder?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Claude Code keeps working, but you lose resume, continue and rewind for every past session and the auto memory of every project. To clean one project, run claude purge with that project's folder and --dry-run first. Never delete settings.json, .credentials.json or the .claude.json file in your user folder."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I keep Claude Code chats longer than 30 days?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Set cleanupPeriodDays in %USERPROFILE%\\.claude\\settings.json to a larger number, for example 3650. 0 is not accepted. The folder then grows until you clean it yourself."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <nav><div class="wrap"><a class="logo" href="/"><img src="/mark.svg?v=1bbb9ad7" alt="" width="24" height="24" style="vertical-align:-5px;margin-inline-end:8px" />RigSweep</a><div class="links"><a href="/guides/">Guides</a><a href="/compare/">Compare</a><a href="/developers/">API</a><a href="/about/">About</a><a href="https://github.com/yobotn/rigsweep">GitHub</a></div></div></nav>
+  <main class="wrap">
+    <div class="crumbs"><a href="/">Home</a> › <a href="/guides/">Guides</a> › Claude Code chat history</div>
+    <h1>Claude Code chat history on Windows: where it's stored and how to clean it</h1>
+    <p class="date"><time datetime="2026-12-05">5 December 2026</time></p>
+    <p><strong>Claude Code saves every session as a <code>.jsonl</code> transcript in <code>%USERPROFILE%\.claude\projects</code>, one folder per project, and keeps copies of the files it edits in <code>%USERPROFILE%\.claude\file-history</code>.</strong> It deletes sessions older than 30 days on its own. To free space sooner, run <code>claude purge "&lt;project folder&gt;" --dry-run</code> to see what goes, then run it again without <code>--dry-run</code>. Deleted chats can't be resumed or rewound.</p>
+
+    <h2>What Claude Code keeps, and where</h2>
+    <div class="tw"><table>
+    <thead><tr><th>Path under <code>%USERPROFILE%\.claude</code></th><th>What it is</th><th>Removed after 30 days?</th></tr></thead>
+    <tbody>
+    <tr><th scope="row"><code>projects\&lt;folder&gt;\&lt;session id&gt;.jsonl</code></th><td>The transcript of one session. <code>/resume</code>, <code>claude --resume</code> and <code>claude --continue</code> read it</td><td>Yes</td></tr>
+    <tr><th scope="row"><code>projects\&lt;folder&gt;\&lt;session id&gt;\</code></th><td>Subagent transcripts and long tool output of that session</td><td>Yes</td></tr>
+    <tr><th scope="row"><code>projects\&lt;folder&gt;\memory\</code></th><td>Auto memory: <code>MEMORY.md</code> and notes Claude Code loads in every session of that project</td><td>No</td></tr>
+    <tr><th scope="row"><code>file-history\&lt;session id&gt;\</code></th><td>Copies of files from before Claude changed them, used to rewind</td><td>Yes</td></tr>
+    <tr><th scope="row"><code>history.jsonl</code></th><td>The prompts you typed, for the up-arrow history</td><td>No, kept until you delete it</td></tr>
+    </tbody>
+    </table></div>
+    <p>The project folder name is the folder you started Claude Code in, with every character that isn't a letter or digit turned into <code>-</code>. <code>C:\code\my-app</code> becomes <code>C--code-my-app</code>. Names longer than 200 characters are cut and get a hash at the end. If you set <code>CLAUDE_CONFIG_DIR</code>, all of this lives there instead.</p>
+
+    <h2>How big it gets</h2>
+    <p>On one Windows PC used every day with Claude Code for a month, we measured:</p>
+    <ul>
+    <li><strong>3.8 GB</strong> of chats in 59 project folders, from 576 sessions, plus 0.3 GB of file history.</li>
+    <li>Only 26 transcripts (60 MB) were older than 30 days, so the automatic cleanup works. Almost all of the space was the last month.</li>
+    <li>The biggest project held 1.5 GB. The biggest single transcript was 110 MB: long agent sessions record every tool result.</li>
+    <li>23 of the 59 folders belonged to projects whose folder no longer existed (0.3 GB): deleted experiments, temp folders, renamed projects.</li>
+    </ul>
+    <p>To see your own total in PowerShell:</p>
+<pre tabindex="0"><code>"{0:N2} GB" -f ((Get-ChildItem "$env:USERPROFILE\.claude\projects", "$env:USERPROFILE\.claude\file-history" -Recurse -File -Force | Measure-Object Length -Sum).Sum / 1GB)</code></pre>
+
+    <h2>Keep fewer days: cleanupPeriodDays</h2>
+    <p>Claude Code deletes transcripts, file history and other session data older than <code>cleanupPeriodDays</code>. The default is 30. It runs in the background after a session starts. To keep a week, add it to <code>%USERPROFILE%\.claude\settings.json</code>:</p>
+<pre tabindex="0"><code>{
+  "cleanupPeriodDays": 7
+}</code></pre>
+    <p>The smallest value is 1; <code>0</code> is rejected. To keep chats for years, use a large number such as <code>3650</code>, and expect the folder to grow until you clean it. The setting applies to every project, and the <code>memory</code> folders are never part of the sweep.</p>
+
+    <h2>Delete one project's chats: claude purge</h2>
+    <p><code>claude purge</code> deletes what Claude Code stores for one project. It also works when the project folder is already gone. Look first:</p>
+<pre tabindex="0"><code>claude purge "C:\code\old-app" --dry-run
+claude purge "C:\code\old-app"</code></pre>
+    <p>The dry run lists the project's transcripts and <code>memory</code> folder (including those of subfolders you started Claude Code in), the file history of each session, the project's entry in <code>%USERPROFILE%\.claude.json</code> (trust, MCP servers), and the matching prompts in <code>history.jsonl</code>. <code>-i</code> asks before each item, and <code>--all</code> purges every project. Claude Code versions before 2.1.288 call it <code>claude project purge</code>.</p>
+
+    <h3>Find projects whose folder is gone</h3>
+    <p>The chat folder name can't be turned back into a path (a <code>-</code> may have been a <code>\</code>, a dot or a space), so read the real folder from the transcripts. This lists projects whose folder no longer exists, biggest first. It only trusts a recorded folder whose name matches the chat folder's, because a transcript also records folders the agent moved into:</p>
+<pre tabindex="0"><code>Get-ChildItem "$env:USERPROFILE\.claude\projects" -Directory | ForEach-Object {
+  $name = $_.Name
+  $cwd = Get-ChildItem $_.FullName -Filter *.jsonl | ForEach-Object {
+    Get-Content $_.FullName -TotalCount 20 | ForEach-Object { try { ($_ | ConvertFrom-Json).cwd } catch {} }
+  } | Where-Object { $_ -and ($_ -replace '[^a-zA-Z0-9]', '-') -eq $name } | Select-Object -First 1
+  $mb = [math]::Round((Get-ChildItem $_.FullName -Recurse -File | Measure-Object Length -Sum).Sum / 1MB)
+  if ($cwd -and -not (Test-Path -LiteralPath $cwd)) { [pscustomobject]@{ MB = $mb; Folder = $cwd } }
+} | Sort-Object MB -Descending</code></pre>
+    <p>A folder on a drive that isn't connected right now also shows as gone. Pass each folder you want to clean to <code>claude purge --dry-run</code> first.</p>
+
+    <h2>Renamed or moved a project?</h2>
+    <p>Chats are filed by folder path. After you rename or move a project, Claude Code starts a new, empty chat folder for the new path: <code>/resume</code> there doesn't list the old sessions, and auto memory starts from nothing. The old chats now look exactly like a deleted project's, so don't purge them if you still want them.</p>
+    <ul>
+    <li><code>claude --resume &lt;session id&gt;</code> run in the new folder still opens an old session when exactly one other project holds that session id.</li>
+    <li>Inside a session, <code>/cd</code> to the new folder moves that session to the new folder's chat storage.</li>
+    <li>Claude Code has no documented command to move a whole project's chats and memory to a new path.</li>
+    </ul>
+
+    <h2>Before you delete</h2>
+    <ul>
+    <li><strong>Resume, continue and rewind are gone</strong> for every deleted session. Rewind also fails once a session's file history is deleted, even if its transcript is still there.</li>
+    <li><strong>Read the memory folder first.</strong> <code>memory\MEMORY.md</code> holds what Claude Code learned about that project. Purge deletes it with the chats.</li>
+    <li><strong>Close Claude Code in that project.</strong> A running session keeps writing its transcript.</li>
+    <li><strong>Transcripts are plain text.</strong> They hold file contents, command output and anything you pasted, including keys. That is another reason not to keep them longer than you need.</li>
+    <li><strong>Leave the rest of <code>.claude</code> alone.</strong> <code>settings.json</code>, <code>.credentials.json</code>, <code>agent-memory</code> and <code>plugins</code> aren't chat history.</li>
+    </ul>
+
+    <h2>How RigSweep's Dev Disk does it</h2>
+    <p><a href="/">RigSweep</a> is a free, open-source Windows app. Its Dev Disk tab has a "Claude Code chats &amp; file history" section with one row per project.</p>
+    <ul>
+    <li>Each row shows the size (chats plus their file history), the number of sessions and memory notes, when it was last used, and whether the project folder is still there, gone, or on a drive that isn't connected.</li>
+    <li>The project folder is read from the transcripts with the same name check as the script above, so folders the agent moved into don't count.</li>
+    <li>A project where Claude Code is running, or wrote in the last 30 minutes, is locked.</li>
+    <li>Nothing is pre-selected. Only the "folder gone" group has a Clean button for the whole group. Chats go to the Recycle Bin together with their file history, and are never part of automatic cleanup or the command line.</li>
+    <li>For a renamed project, Move… merges its chats and memory into the chat folder of the new path. It never overwrites a file and logs what it moved in History.</li>
+    </ul>
+    <p>The same tab cleans <code>node_modules</code>, build output and package caches; see <a href="/guides/delete-node-modules-and-dev-caches-windows/">Delete node_modules and dev caches on Windows</a>. Claude Code processes that keep running after you close the terminal are a separate problem: <a href="/guides/claude-code-leftover-processes-windows/">Claude Code and MCP servers left running on Windows</a>. <a href="https://github.com/yobotn/rigsweep/releases/latest">Download RigSweep</a> (Windows 10 and 11, MIT).</p>
+    <h2 id="faq">FAQ</h2>
+    <h3>Where does Claude Code store chat history on Windows?</h3>
+    <p>In <code>%USERPROFILE%\.claude\projects</code>, one folder per project folder you started Claude Code in, with one <code>.jsonl</code> transcript per session. Copies of files Claude edited, used to rewind, are in <code>%USERPROFILE%\.claude\file-history</code>. <code>CLAUDE_CONFIG_DIR</code> moves the whole <code>.claude</code> folder.</p>
+    <h3>Does Claude Code delete old chats by itself?</h3>
+    <p>Yes. It deletes transcripts, file history and other session data older than <code>cleanupPeriodDays</code>, 30 days by default, in a background sweep after a session starts. The memory folder of each project is not part of that sweep.</p>
+    <h3>Is it safe to delete the .claude\projects folder?</h3>
+    <p>Claude Code keeps working, but you lose resume, continue and rewind for every past session and the auto memory of every project. To clean one project, run <code>claude purge</code> with that project's folder and <code>--dry-run</code> first. Never delete <code>settings.json</code>, <code>.credentials.json</code> or the <code>.claude.json</code> file in your user folder.</p>
+    <h3>How do I keep Claude Code chats longer than 30 days?</h3>
+    <p>Set <code>cleanupPeriodDays</code> in <code>%USERPROFILE%\.claude\settings.json</code> to a larger number, for example <code>3650</code>. <code>0</code> is not accepted. The folder then grows until you clean it yourself.</p>
+  </main>
+  <footer class="wrap">RigSweep · free forever under the <a href="https://github.com/yobotn/rigsweep/blob/main/LICENSE">MIT license</a> · <a href="/">Home</a> · <a href="/guides/">Guides</a> · <a href="/compare/">Compare</a> · <a href="/developers/">API</a> · <a href="/llms.txt">llms.txt</a></footer>
+</body>
+</html>
