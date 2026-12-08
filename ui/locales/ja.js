@@ -759,7 +759,7 @@ I18N["ja"] = {
     "dn.others": "待ち受けているその他のプログラム ({n})",
     "dn.otherPort": "別のポート",
     "dn.addrs": "ネットワーク上のこの PC",
-    "dn.addrsHidden": "仮想アダプター {n} 個 (WSL、Hyper-V、Docker) は除外しています。他のデバイスからは接続できません。",
+    "dn.addrsHidden": "仮想アダプター (WSL、Hyper-V、Docker) は除外しています。他のデバイスからは接続できません。",
     "dn.noAddr": "この PC には現在ネットワーク アドレスがありません。Wi-Fi または Ethernet に接続してください。",
     "dn.kind.wifi": "Wi-Fi",
     "dn.kind.ethernet": "Ethernet",

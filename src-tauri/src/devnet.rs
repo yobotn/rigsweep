@@ -251,7 +251,7 @@ pub fn framework_of(cmds: &[&str], port: u16) -> (&'static str, String) {
     } else if has("next start") {
         ("next", format!("next start -H 0.0.0.0 -p {port}"))
     } else if has("nuxt") {
-        ("nuxt", "nuxt dev --host".into())
+        ("nuxt", "nuxt dev --public".into())
     } else if has("astro") {
         ("astro", "astro dev --host".into())
     } else if has("@angular") || has("ng serve") {

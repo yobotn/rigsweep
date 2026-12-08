@@ -3473,7 +3473,7 @@ function renderDevnet() {
   const shown = s.addrs.filter((a) => a.kind !== "virtual"), hidden = s.addrs.length - shown.length;
   $("#dn-addrs").innerHTML = `<h2>${esc(t("dn.addrs"))}</h2>` + (shown.length
     ? `<ul class="dn-addrs">${shown.map((a) => `<li><code class="dn-url">${esc(a.ip)}</code> <span class="badge">${esc(t("dn.kind." + a.kind))}</span>${a.iface.toLowerCase() === t("dn.kind." + a.kind).toLowerCase() ? "" : ` <span class="sub">${esc(a.iface)}</span>`}</li>`).join("")}</ul>`
-    : `<p class="sub">${esc(t("dn.noAddr"))}</p>`) + (hidden ? `<p class="sub">${esc(t("dn.addrsHidden", { n: hidden }))}</p>` : "");
+    : `<p class="sub">${esc(t("dn.noAddr"))}</p>`) + (hidden ? `<p class="sub">${esc(t("dn.addrsHidden"))}</p>` : "");
   const row = (v) => `<tr${v.port === dn.port ? ` class="sel"` : ""}><td class="num"><b>${v.port}</b></td>
     <td><b>${esc(v.name)}</b>${v.framework ? ` <span class="badge serving">${esc(v.framework)}</span>` : ""}</td>
     <td class="sub" title="${esc(v.project)}"><bdi dir="ltr">${esc(dnFolder(v.project)) || "–"}</bdi></td>

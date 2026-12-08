@@ -759,7 +759,7 @@ I18N["he"] = {
     "dn.others": "תוכניות אחרות שמאזינות ({n})",
     "dn.otherPort": "יציאה אחרת",
     "dn.addrs": "מחשב זה ברשת שלך",
-    "dn.addrsHidden": "{n} מתאמים וירטואליים (WSL, Hyper-V, Docker) הושמטו: מכשירים אחרים לא יכולים להגיע אליהם.",
+    "dn.addrsHidden": "מתאמים וירטואליים (WSL, Hyper-V, Docker) הושמטו: מכשירים אחרים לא יכולים להגיע אליהם.",
     "dn.noAddr": "למחשב זה אין כרגע כתובת רשת. התחבר ל-Wi-Fi או ל-Ethernet.",
     "dn.kind.wifi": "Wi-Fi",
     "dn.kind.ethernet": "Ethernet",

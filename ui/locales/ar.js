@@ -759,7 +759,7 @@ I18N["ar"] = {
     "dn.others": "برامج أخرى تستمع ({n})",
     "dn.otherPort": "منفذ آخر",
     "dn.addrs": "هذا الكمبيوتر على شبكتك",
-    "dn.addrsHidden": "تم استبعاد {n} من المحوّلات الافتراضية (WSL، Hyper-V، Docker): لا تستطيع الأجهزة الأخرى الوصول إليها.",
+    "dn.addrsHidden": "تم استبعاد المحوّلات الافتراضية (WSL، Hyper-V، Docker): لا تستطيع الأجهزة الأخرى الوصول إليها.",
     "dn.noAddr": "لا يملك هذا الكمبيوتر عنوان شبكة الآن. اتصل بشبكة Wi-Fi أو Ethernet.",
     "dn.kind.wifi": "Wi-Fi",
     "dn.kind.ethernet": "Ethernet",

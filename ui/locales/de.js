@@ -759,7 +759,7 @@ I18N["de"] = {
     "dn.others": "Andere lauschende Programme ({n})",
     "dn.otherPort": "Anderer Port",
     "dn.addrs": "Dieser PC in Ihrem Netzwerk",
-    "dn.addrsHidden": "{n} virtuelle Adapter (WSL, Hyper-V, Docker) ausgeblendet: Andere Geräte erreichen sie nicht.",
+    "dn.addrsHidden": "Virtuelle Adapter (WSL, Hyper-V, Docker) ausgeblendet: Andere Geräte erreichen sie nicht.",
     "dn.noAddr": "Dieser PC hat gerade keine Netzwerkadresse. Verbinden Sie ihn mit WLAN oder Ethernet.",
     "dn.kind.wifi": "WLAN",
     "dn.kind.ethernet": "Ethernet",

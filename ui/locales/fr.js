@@ -759,7 +759,7 @@ I18N["fr"] = {
     "dn.others": "Autres programmes à l'écoute ({n})",
     "dn.otherPort": "Autre port",
     "dn.addrs": "Ce PC sur votre réseau",
-    "dn.addrsHidden": "{n} cartes virtuelles (WSL, Hyper-V, Docker) masquées : les autres appareils ne peuvent pas les joindre.",
+    "dn.addrsHidden": "Cartes virtuelles (WSL, Hyper-V, Docker) masquées : les autres appareils ne peuvent pas les joindre.",
     "dn.noAddr": "Ce PC n'a pas d'adresse réseau pour l'instant. Connectez-vous en Wi-Fi ou en Ethernet.",
     "dn.kind.wifi": "Wi-Fi",
     "dn.kind.ethernet": "Ethernet",

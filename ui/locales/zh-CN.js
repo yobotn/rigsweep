@@ -759,7 +759,7 @@ I18N["zh-CN"] = {
     "dn.others": "其他正在侦听的程序 ({n})",
     "dn.otherPort": "其他端口",
     "dn.addrs": "此 PC 在网络中的地址",
-    "dn.addrsHidden": "已略过 {n} 个虚拟网卡 (WSL、Hyper-V、Docker)：其他设备无法访问它们。",
+    "dn.addrsHidden": "已略过虚拟网卡 (WSL、Hyper-V、Docker)：其他设备无法访问它们。",
     "dn.noAddr": "此 PC 当前没有网络地址。请连接 Wi-Fi 或 Ethernet。",
     "dn.kind.wifi": "Wi-Fi",
     "dn.kind.ethernet": "Ethernet",

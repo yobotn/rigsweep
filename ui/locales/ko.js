@@ -759,7 +759,7 @@ I18N["ko"] = {
     "dn.others": "수신 대기 중인 다른 프로그램({n})",
     "dn.otherPort": "다른 포트",
     "dn.addrs": "네트워크에서 이 PC의 주소",
-    "dn.addrsHidden": "가상 어댑터 {n}개(WSL, Hyper-V, Docker)는 제외했습니다. 다른 장치에서는 연결할 수 없습니다.",
+    "dn.addrsHidden": "가상 어댑터(WSL, Hyper-V, Docker)는 제외했습니다. 다른 장치에서는 연결할 수 없습니다.",
     "dn.noAddr": "이 PC에는 지금 네트워크 주소가 없습니다. Wi-Fi 또는 Ethernet에 연결하세요.",
     "dn.kind.wifi": "Wi-Fi",
     "dn.kind.ethernet": "Ethernet",

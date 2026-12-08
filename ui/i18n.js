@@ -212,7 +212,7 @@ const I18N = {
     "dn.others": "Other programs listening ({n})",
     "dn.otherPort": "Another port",
     "dn.addrs": "This PC on your network",
-    "dn.addrsHidden": "{n} virtual adapters (WSL, Hyper-V, Docker) left out: other devices can't reach them.",
+    "dn.addrsHidden": "Virtual adapters (WSL, Hyper-V, Docker) are left out: other devices can't reach them.",
     "dn.noAddr": "This PC has no network address right now. Connect to Wi-Fi or Ethernet.",
     "dn.kind.wifi": "Wi-Fi",
     "dn.kind.ethernet": "Ethernet",

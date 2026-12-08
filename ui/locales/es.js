@@ -759,7 +759,7 @@ I18N["es"] = {
     "dn.others": "Otros programas que escuchan ({n})",
     "dn.otherPort": "Otro puerto",
     "dn.addrs": "Este PC en tu red",
-    "dn.addrsHidden": "Se omitieron {n} adaptadores virtuales (WSL, Hyper-V, Docker): otros dispositivos no pueden llegar a ellos.",
+    "dn.addrsHidden": "Se omitieron los adaptadores virtuales (WSL, Hyper-V, Docker): otros dispositivos no pueden llegar a ellos.",
     "dn.noAddr": "Este PC no tiene dirección de red ahora mismo. Conéctate por Wi-Fi o Ethernet.",
     "dn.kind.wifi": "Wi-Fi",
     "dn.kind.ethernet": "Ethernet",
