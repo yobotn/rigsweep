@@ -53,6 +53,8 @@ if ($Langs -contains "en") {
   Shot "en" "finders" "finders.png" "&scan=finders"
   # the Claude Code chat history guide shows the chats section of Dev Disk
   Shot "en" "disk" "disk-chats.png" "&scrollto=chats"
+  # the phone / dev server guide shows the Dev network page
+  Shot "en" "devnet" "devnet.png"
 }
 # the homepage shows these Dashboards to Spanish and French visitors
 foreach ($lang in "es", "fr") { if ($Langs -contains $lang) { Shot $lang "dashboard" "dashboard-$lang.png" } }

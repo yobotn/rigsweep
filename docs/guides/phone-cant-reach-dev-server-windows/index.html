@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Your phone can't reach your dev server on Windows · RigSweep</title>
+  <meta name="description" content="Why a phone or second PC can't open a dev server running on Windows (localhost-only bind, Windows Firewall, a Public network, Next.js allowedDevOrigins, WSL 2), the fix for each, and how to close it again." />
+  <link rel="canonical" href="https://rigsweep.com/guides/phone-cant-reach-dev-server-windows/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="RigSweep" />
+  <meta property="og:title" content="Your phone can't reach your dev server on Windows · RigSweep" />
+  <meta property="og:description" content="Why a phone or second PC can't open a dev server running on Windows (localhost-only bind, Windows Firewall, a Public network, Next.js allowedDevOrigins, WSL 2), the fix for each, and how to close it again." />
+  <meta property="og:url" content="https://rigsweep.com/guides/phone-cant-reach-dev-server-windows/" />
+  <meta property="og:image" content="https://rigsweep.com/social.png?v=039d78cc" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#0b0e13" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=527e09ea" />
+  <link rel="alternate" type="text/plain" href="https://rigsweep.com/llms.txt" title="llms.txt" />
+  <link rel="alternate" type="application/rss+xml" href="https://rigsweep.com/guides/feed.xml" title="RigSweep guides" />
+  <style>
+    :root { --bg: #0b0e13; --panel: #141922; --border: #262e3f; --text: #e8ebf1; --muted: #a3abbd; --accent: #22c55e; color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.7 "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif; }
+    a { color: var(--accent); }
+    code { font-family: Consolas, ui-monospace, monospace; font-size: .9em; background: var(--panel); border-radius: 5px; padding: 1px 6px; overflow-wrap: anywhere; }
+    .wrap { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+    nav { border-bottom: 1px solid var(--border); }
+    nav .wrap { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 60px; font-size: 14px; flex-wrap: wrap; }
+    nav .logo { font-weight: 700; font-size: 18px; color: var(--text); text-decoration: none; }
+    nav .links { display: flex; gap: 16px; flex-wrap: wrap; }
+    nav .links a { color: var(--muted); text-decoration: none; }
+    main { padding: 32px 16px 24px; }
+    .crumbs { font-size: 14px; color: var(--muted); margin-bottom: 16px; }
+    .crumbs a { color: var(--muted); }
+    h1 { font-size: clamp(30px, 5vw, 42px); line-height: 1.15; margin: 0 0 16px; letter-spacing: -0.015em; }
+    h2 { font-size: 22px; margin: 36px 0 8px; }
+    h3 { font-size: 17px; margin: 24px 0 6px; }
+    p, li { color: var(--muted); }
+    strong { color: var(--text); }
+    pre { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; overflow-x: auto; }
+    pre code { background: none; padding: 0; overflow-wrap: normal; }
+    .tw { overflow-x: auto; margin: 16px 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.5; }
+    th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    thead th { color: var(--text); border-bottom-color: var(--muted); }
+    tbody th { color: var(--text); font-weight: 600; }
+    td { color: var(--muted); }
+    .note { font-size: 14px; }
+    figure { margin: 20px 0; }
+    figure img { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: 8px; }
+    figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+    .date { font-size: 14px; color: var(--muted); margin: -8px 0 16px; }
+    footer { margin-top: 48px; padding: 24px 16px 40px; border-top: 1px solid var(--border); color: var(--muted); font-size: 14px; }
+  </style>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "headline": "Your phone can't reach your dev server on Windows",
+      "description": "Why a phone or second PC can't open a dev server running on Windows (localhost-only bind, Windows Firewall, a Public network, Next.js allowedDevOrigins, WSL 2), the fix for each, and how to close it again.",
+      "url": "https://rigsweep.com/guides/phone-cant-reach-dev-server-windows/",
+      "mainEntityOfPage": "https://rigsweep.com/guides/phone-cant-reach-dev-server-windows/",
+      "inLanguage": "en",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "author": {
+        "@type": "Person",
+        "name": "yobotn",
+        "url": "https://github.com/yobotn"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "@id": "https://rigsweep.com/#org",
+        "name": "RigSweep",
+        "url": "https://rigsweep.com/",
+        "logo": "https://rigsweep.com/icon.png"
+      },
+      "about": {
+        "@type": "SoftwareApplication",
+        "@id": "https://rigsweep.com/#app",
+        "name": "RigSweep",
+        "operatingSystem": "Windows 10, Windows 11",
+        "applicationCategory": "DeveloperApplication"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://rigsweep.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://rigsweep.com/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Dev server from your phone",
+          "item": "https://rigsweep.com/guides/phone-cant-reach-dev-server-windows/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why can't my phone open localhost:3000?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "On the phone, localhost is the phone itself. Use the Windows PC's Wi-Fi or Ethernet address instead, for example http://192.168.1.23:3000. ipconfig shows it as the IPv4 Address of the Wi-Fi adapter."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I make my dev server reachable on the local network?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Start it so it listens on every address (vite --host, ng serve --host 0.0.0.0, python manage.py runserver 0.0.0.0:8000), allow its port in Windows Firewall for Private networks only, and check that the network is set to Private."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does it still fail after I allowed the port?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Check the network category with Get-NetConnectionProfile: a rule for Private networks does nothing while the Wi-Fi is set to Public. Also look for Block rules for node.exe or python.exe, which Windows creates when someone clicks Cancel on its firewall prompt. A Block rule wins over every Allow rule."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is it safe to open a dev server to the network?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "On a trusted home or office network, for a while, with a rule limited to one port, Private networks and the local subnet. Never on public Wi-Fi, never for debugger ports such as 9229 or 9222, and remove the rule when you are done."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <nav><div class="wrap"><a class="logo" href="/"><img src="/mark.svg?v=1bbb9ad7" alt="" width="24" height="24" style="vertical-align:-5px;margin-inline-end:8px" />RigSweep</a><div class="links"><a href="/guides/">Guides</a><a href="/compare/">Compare</a><a href="/developers/">API</a><a href="/about/">About</a><a href="https://github.com/yobotn/rigsweep">GitHub</a></div></div></nav>
+  <main class="wrap">
+    <div class="crumbs"><a href="/">Home</a> › <a href="/guides/">Guides</a> › Dev server from your phone</div>
+    <h1>Your phone can't reach your dev server on Windows</h1>
+    <p class="date"><time datetime="2026-12-08">8 December 2026</time></p>
+    <p><strong>A phone or a second PC can't open a dev server on Windows for one of three reasons: the server listens on localhost only, Windows Firewall has no rule for its port, or the network is set to Public.</strong> Start the server with its host flag (for example <code>vite --host</code>), open <code>http://&lt;the PC's Wi-Fi address&gt;:&lt;port&gt;</code> on the phone, and allow that one port for Private networks. Then check the framework: Next.js and Django refuse addresses they don't know.</p>
+
+    <h2>1. Find the address to type on the phone</h2>
+    <p><code>localhost</code> on the phone is the phone. You need the PC's address on the network the phone is on:</p>
+<pre tabindex="0"><code>ipconfig</code></pre>
+    <p>Use the <code>IPv4 Address</code> under <strong>Wireless LAN adapter Wi-Fi</strong> (or <strong>Ethernet adapter Ethernet</strong>), for example <code>192.168.1.23</code>. Skip the <code>vEthernet (WSL)</code> and <code>vEthernet (Default Switch)</code> adapters: they are virtual networks inside the PC, and no phone can reach them. In PowerShell:</p>
+<pre tabindex="0"><code>Get-NetIPAddress -AddressFamily IPv4 | Where-Object InterfaceAlias -notmatch 'vEthernet|Loopback' | Select-Object InterfaceAlias, IPAddress</code></pre>
+    <p>The phone has to be on the same network: the same Wi-Fi, not mobile data and not the router's guest network.</p>
+
+    <h2>2. Check that the server listens on every address</h2>
+<pre tabindex="0"><code>Get-NetTCPConnection -LocalPort 5173 -State Listen | Select-Object LocalAddress, LocalPort, OwningProcess</code></pre>
+    <p>We started two small Node servers to show the difference, one on <code>127.0.0.1</code> and one on <code>0.0.0.0</code>:</p>
+<pre tabindex="0"><code>LocalAddress LocalPort OwningProcess
+------------ --------- -------------
+0.0.0.0           5174         16372
+127.0.0.1         5173         31036</code></pre>
+    <p><code>0.0.0.0</code> or <code>::</code> means every address: other devices can connect. <code>127.0.0.1</code> or <code>::1</code> means this PC only, and no firewall rule changes that. Most dev servers start on localhost on purpose. These are the flags that change it:</p>
+    <div class="tw"><table>
+    <thead><tr><th>Framework</th><th>Default</th><th>Listen on every address</th></tr></thead>
+    <tbody>
+    <tr><th scope="row">Vite (also SvelteKit and most React/Vue templates)</th><td>localhost</td><td><code>vite --host</code>, or <code>server.host: true</code> in <code>vite.config</code></td></tr>
+    <tr><th scope="row">Next.js</th><td>every address</td><td>Nothing to change. See <a href="#frameworks">step 4</a> for <code>allowedDevOrigins</code></td></tr>
+    <tr><th scope="row">Angular</th><td>localhost</td><td><code>ng serve --host 0.0.0.0</code></td></tr>
+    <tr><th scope="row">Astro</th><td>localhost</td><td><code>astro dev --host</code></td></tr>
+    <tr><th scope="row">Nuxt</th><td>localhost</td><td><code>nuxt dev --public</code></td></tr>
+    <tr><th scope="row">Django</th><td>127.0.0.1:8000</td><td><code>python manage.py runserver 0.0.0.0:8000</code></td></tr>
+    <tr><th scope="row">Flask</th><td>this PC only</td><td><code>flask run --host=0.0.0.0</code></td></tr>
+    <tr><th scope="row">Rails</th><td>localhost</td><td><code>rails server -b 0.0.0.0</code></td></tr>
+    <tr><th scope="row">ASP.NET Core</th><td>localhost</td><td><code>dotnet run --urls "http://0.0.0.0:5000"</code></td></tr>
+    <tr><th scope="row">Expo</th><td>the local network already</td><td>Nothing to change</td></tr>
+    </tbody>
+    </table></div>
+    <p>When the server starts from an npm script, pass the flag through npm with <code>--</code>: <code>npm run dev -- --host</code>.</p>
+
+    <h2>3. Let it through Windows Firewall</h2>
+    <h3>Is the network Public or Private?</h3>
+<pre tabindex="0"><code>Get-NetConnectionProfile | Select-Object InterfaceAlias, Name, NetworkCategory</code></pre>
+    <p>Windows treats a network you joined as Public until you say otherwise, and rules for Private networks don't apply on a Public one. On the PC we wrote this on, the home Wi-Fi was still set to Public. If this is your own network, set it to Private in <strong>Settings → Network &amp; internet → Wi-Fi → (your network) → Network profile type</strong>, or as administrator:</p>
+<pre tabindex="0"><code>Set-NetConnectionProfile -InterfaceAlias "Wi-Fi" -NetworkCategory Private</code></pre>
+    <p>Only do this on a network you trust. Café, hotel and conference Wi-Fi stay Public.</p>
+    <h3>Open one port, for Private networks only</h3>
+    <p>As administrator:</p>
+<pre tabindex="0"><code>New-NetFirewallRule -DisplayName "Dev server 5173" -Direction Inbound -Protocol TCP -LocalPort 5173 -Action Allow -Profile Private -RemoteAddress LocalSubnet</code></pre>
+    <p><code>-RemoteAddress LocalSubnet</code> lets in only devices on your own network. Remove the rule when you're done:</p>
+<pre tabindex="0"><code>Remove-NetFirewallRule -DisplayName "Dev server 5173"</code></pre>
+    <h3>Block rules win</h3>
+    <p>The first time a program listens, Windows asks whether to allow it. Clicking <strong>Cancel</strong> on that prompt creates Block rules for the program, usually one for TCP and one for UDP. A Block rule beats every Allow rule, so your new port rule changes nothing. List Block rules for Node:</p>
+<pre tabindex="0"><code>Get-NetFirewallApplicationFilter | Where-Object Program -match 'node\.exe$' | Get-NetFirewallRule | Where-Object { $_.Action -eq 'Block' -and $_.Enabled -eq 'True' } | Select-Object DisplayName, Profile</code></pre>
+    <p>Turn one off with <code>Disable-NetFirewallRule -DisplayName "&lt;name&gt;"</code> as administrator. Use <code>python\.exe$</code> for Python servers.</p>
+    <h3>The opposite problem: Allow rules on Public networks</h3>
+<pre tabindex="0"><code>Get-NetFirewallApplicationFilter | Where-Object Program -match 'node\.exe$' | Get-NetFirewallRule | Where-Object { $_.Action -eq 'Allow' -and $_.Enabled -eq 'True' -and $_.Direction -eq 'Inbound' } | Select-Object DisplayName, Profile</code></pre>
+    <p>On our test PC, node.exe had 12 enabled inbound Allow rules that also covered Public networks, each for every port. With rules like these, any dev server Node starts with <code>--host</code> is open to everyone on a café Wi-Fi. Narrow them to Private with <code>Set-NetFirewallRule -DisplayName "&lt;name&gt;" -Profile Private</code>, or delete the ones you don't need.</p>
+
+    <h2 id="frameworks">4. The page loads but something still refuses the phone</h2>
+    <ul>
+    <li><strong>Next.js:</strong> the dev server blocks cross-origin requests to its dev-only assets and endpoints, such as hot reload, unless the address is listed. Next.js 15 only warned about it. Add the PC's address to <code>next.config</code>: <code>allowedDevOrigins: ['192.168.1.23']</code>.</li>
+    <li><strong>Django:</strong> with <code>DEBUG = True</code> and an empty <code>ALLOWED_HOSTS</code>, only <code>localhost</code>, <code>127.0.0.1</code> and <code>[::1]</code> are accepted. The phone gets a 400 until you add <code>'192.168.1.23'</code> to <code>ALLOWED_HOSTS</code>.</li>
+    <li><strong>Vite:</strong> IP addresses are allowed. A host name such as <code>mypc.local</code> has to be in <code>server.allowedHosts</code>.</li>
+    <li><strong>URLs in <code>.env</code>:</strong> a value such as <code>NEXTAUTH_URL=http://localhost:3000</code> or an API base URL on localhost sends the phone to its own localhost. Sign-in redirects break first. Use the PC's address while you test.</li>
+    </ul>
+
+    <h2>5. WSL 2 and Docker</h2>
+    <p>WSL 2 in its default NAT mode has its own virtual network, so the phone can't reach a server inside it through the Windows address. Forward the port from Windows to WSL as administrator (get WSL's address with <code>wsl hostname -I</code>):</p>
+<pre tabindex="0"><code>netsh interface portproxy add v4tov4 listenport=5173 listenaddress=0.0.0.0 connectport=5173 connectaddress=&lt;WSL address&gt;</code></pre>
+    <p>You still need the firewall rule from step 3, and the WSL address changes after a restart. Remove the forward with <code>netsh interface portproxy delete v4tov4 listenport=5173 listenaddress=0.0.0.0</code>. On Windows 11 22H2 and later, mirrored networking (<code>networkingMode=mirrored</code> under <code>[wsl2]</code> in <code>%USERPROFILE%\.wslconfig</code>) makes WSL reachable from the network directly. Inbound traffic then also needs a Hyper-V firewall rule:</p>
+<pre tabindex="0"><code>New-NetFirewallHyperVRule -Name "WSL dev 5173" -DisplayName "WSL dev 5173" -Direction Inbound -VMCreatorId '{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}' -Protocol TCP -LocalPorts 5173</code></pre>
+    <p>In Docker, <code>-p 3000:3000</code> already publishes on every address of the PC. To keep a container to this PC only, use <code>-p 127.0.0.1:3000:3000</code>.</p>
+
+    <h2>6. Still nothing?</h2>
+    <ul>
+    <li>Guest networks and some office Wi-Fi isolate clients, so devices on them can't see each other at all. Try your main network, or the phone's hotspot with the PC joined to it.</li>
+    <li>A VPN on the PC can route or block local traffic. Many have a setting to allow LAN access. Try with the VPN off to find out.</li>
+    <li>Type <code>http://</code> in full on the phone, unless the dev server really serves HTTPS.</li>
+    </ul>
+
+    <h2>Close it again</h2>
+    <p>Remove the port rule when you're done, and set the network back to Public if it isn't one you control. Never open debugger ports such as <code>9229</code> (Node inspector) or <code>9222</code> (Chrome remote debugging): anyone who reaches them can run code on your PC. Flask's debugger is the same kind of risk: its docs warn that it lets people run Python code on your computer. Use <code>--host=0.0.0.0</code> with debug mode only on a network you trust.</p>
+
+    <h2>How RigSweep helps</h2>
+    <p><a href="/">RigSweep</a>'s <strong>This PC → Dev network</strong> page runs the checks above for each dev server on the PC. It shows the address to type (Wi-Fi, Ethernet or Tailscale, with virtual adapters left out) and whether the server listens on localhost only, with the flag for its framework. It reads Windows Firewall for the network's Public or Private type, a rule for the port and Block rules for the program, and it checks <code>allowedDevOrigins</code> and <code>.env</code> keys that point at localhost.</p>
+    <p>It can make three changes, each after a confirmation, logged to History and undoable:</p>
+    <ul>
+    <li>Open the port with one rule, <code>RigSweep-LAN-TCP-&lt;port&gt;</code>: TCP, Private and Domain networks, local subnet only. It closes after 1 or 8 hours, or when the server stops, or stays open until you close it.</li>
+    <li>Turn off the Block rules that stop the server's program.</li>
+    <li>Set a Public network to Private.</li>
+    </ul>
+    <p>It never changes project files. <code>rigsweep --lan 5173</code> on the command line and the <code>lan_check</code> MCP tool give your coding agent the same report, read-only, so the agent can fix the start command or config itself. Firewall changes stay with you, in the app.</p>
+    <figure><img src="/screenshots/devnet.png" alt="RigSweep Dev network page: the PC's Wi-Fi and Tailscale addresses, dev servers on ports 3000, 5173 and 8000 marked every address or localhost only, and a port RigSweep opened that closes in 45 minutes" width="1240" height="820" loading="lazy" /><figcaption>This PC → Dev network: what listens where, and the ports RigSweep opened.</figcaption></figure>
+    <p>See also: <a href="/guides/port-already-in-use-windows/">Port 3000 is already in use on Windows</a>. <a href="https://github.com/yobotn/rigsweep/releases/latest">Download RigSweep</a> (free, MIT).</p>
+    <h2 id="faq">FAQ</h2>
+    <h3>Why can't my phone open localhost:3000?</h3>
+    <p>On the phone, localhost is the phone itself. Use the Windows PC's Wi-Fi or Ethernet address instead, for example <code>http://192.168.1.23:3000</code>. <code>ipconfig</code> shows it as the IPv4 Address of the Wi-Fi adapter.</p>
+    <h3>How do I make my dev server reachable on the local network?</h3>
+    <p>Start it so it listens on every address (<code>vite --host</code>, <code>ng serve --host 0.0.0.0</code>, <code>python manage.py runserver 0.0.0.0:8000</code>), allow its port in Windows Firewall for Private networks only, and check that the network is set to Private.</p>
+    <h3>Why does it still fail after I allowed the port?</h3>
+    <p>Check the network category with <code>Get-NetConnectionProfile</code>: a rule for Private networks does nothing while the Wi-Fi is set to Public. Also look for Block rules for node.exe or python.exe, which Windows creates when someone clicks Cancel on its firewall prompt. A Block rule wins over every Allow rule.</p>
+    <h3>Is it safe to open a dev server to the network?</h3>
+    <p>On a trusted home or office network, for a while, with a rule limited to one port, Private networks and the local subnet. Never on public Wi-Fi, never for debugger ports such as 9229 or 9222, and remove the rule when you are done.</p>
+  </main>
+  <footer class="wrap">RigSweep · free forever under the <a href="https://github.com/yobotn/rigsweep/blob/main/LICENSE">MIT license</a> · <a href="/">Home</a> · <a href="/guides/">Guides</a> · <a href="/compare/">Compare</a> · <a href="/developers/">API</a> · <a href="/llms.txt">llms.txt</a></footer>
+</body>
+</html>

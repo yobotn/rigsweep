@@ -72,7 +72,7 @@ If your port falls inside a listed range, the simplest fix is to use a port outs
 
 ![RigSweep Network tab: Who is using it? finds the process that holds a port, next to a list of listening ports per process](https://rigsweep.com/screenshots/network.png)
 
-See also: [Claude Code and MCP servers left running on Windows](https://rigsweep.com/guides/claude-code-leftover-processes-windows/). [Download RigSweep](https://github.com/yobotn/rigsweep/releases/latest) (free, MIT).
+See also: [Claude Code and MCP servers left running on Windows](https://rigsweep.com/guides/claude-code-leftover-processes-windows/) and [Your phone can't reach your dev server on Windows](https://rigsweep.com/guides/phone-cant-reach-dev-server-windows/). [Download RigSweep](https://github.com/yobotn/rigsweep/releases/latest) (free, MIT).
 
 ## FAQ
 

@@ -252,7 +252,8 @@
       addrs: [
         { ip: "192.168.1.23", iface: "Wi-Fi", kind: "wifi", gateway: true },
         { ip: "100.101.102.103", iface: "Tailscale", kind: "tailscale", gateway: false },
-        { ip: "172.21.64.1", iface: "vEthernet (WSL)", kind: "virtual", gateway: false }],
+        { ip: "172.21.64.1", iface: "vEthernet (WSL)", kind: "virtual", gateway: false },
+        { ip: "172.30.16.1", iface: "vEthernet (Default Switch)", kind: "virtual", gateway: false }],
       servers: [
         { port: 3000, pid: 11408, name: "node.exe", bind: "all", addrs: ["::"], framework: "next", project: "C:\\Users\\dev\\code\\dashboard", dev: true },
         { port: 5173, pid: 15032, name: "node.exe", bind: "loopback", addrs: ["::1"], framework: "vite", project: "C:\\Users\\dev\\code\\shop-web", dev: true },
