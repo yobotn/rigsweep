@@ -46,7 +46,7 @@
 <h2>3. Let it through Windows Firewall</h2>
 <h3>Is the network Public or Private?</h3>
 <pre tabindex="0"><code>Get-NetConnectionProfile | Select-Object InterfaceAlias, Name, NetworkCategory</code></pre>
-<p>Windows treats a network you joined as Public until you say otherwise, and rules for Private networks don't apply on a Public one. On the PC we wrote this on, the home Wi-Fi was still set to Public. If this is your own network, set it to Private in <strong>Settings → Network &amp; internet → Wi-Fi → (your network) → Network profile type</strong>, or as administrator:</p>
+<p>Windows treats a network you joined as Public until you say otherwise, and rules for Private networks don't apply on a Public one. On the PC we wrote this on, the Wi-Fi was set to Public. If this is your own network, set it to Private in <strong>Settings → Network &amp; internet → Wi-Fi → (your network) → Network profile type</strong>, or as administrator:</p>
 <pre tabindex="0"><code>Set-NetConnectionProfile -InterfaceAlias "Wi-Fi" -NetworkCategory Private</code></pre>
 <p>Only do this on a network you trust. Café, hotel and conference Wi-Fi stay Public.</p>
 <h3>Open one port, for Private networks only</h3>
@@ -57,13 +57,13 @@
 <h3>Block rules win</h3>
 <p>The first time a program listens, Windows asks whether to allow it. Clicking <strong>Cancel</strong> on that prompt creates Block rules for the program, usually one for TCP and one for UDP. A Block rule beats every Allow rule, so your new port rule changes nothing. List Block rules for Node:</p>
 <pre tabindex="0"><code>Get-NetFirewallApplicationFilter | Where-Object Program -match 'node\.exe$' | Get-NetFirewallRule | Where-Object { $_.Action -eq 'Block' -and $_.Enabled -eq 'True' } | Select-Object DisplayName, Profile</code></pre>
-<p>Turn one off with <code>Disable-NetFirewallRule -DisplayName "&lt;name&gt;"</code> as administrator. Use <code>python\.exe$</code> for Python servers.</p>
+<p>To turn them off, run the same command as administrator with <code>| Disable-NetFirewallRule</code> in place of the last <code>Select-Object</code>. Don't disable them by name: the prompt gives every rule for a program the same name, Allow and Block alike. On our test PC, 8 rules were called <code>node.exe</code> and 10 <code>Node.js JavaScript Runtime</code>. Use <code>python\.exe$</code> for Python servers.</p>
 <h3>The opposite problem: Allow rules on Public networks</h3>
 <pre tabindex="0"><code>Get-NetFirewallApplicationFilter | Where-Object Program -match 'node\.exe$' | Get-NetFirewallRule | Where-Object { $_.Action -eq 'Allow' -and $_.Enabled -eq 'True' -and $_.Direction -eq 'Inbound' } | Select-Object DisplayName, Profile</code></pre>
-<p>On our test PC, node.exe had 12 enabled inbound Allow rules that also covered Public networks, each for every port. With rules like these, any dev server Node starts with <code>--host</code> is open to everyone on a café Wi-Fi. Narrow them to Private with <code>Set-NetFirewallRule -DisplayName "&lt;name&gt;" -Profile Private</code>, or delete the ones you don't need.</p>
+<p>On our test PC, node.exe had 12 enabled inbound Allow rules that also covered Public networks, each for every port. With rules like these, any dev server Node starts with <code>--host</code> is open to everyone on a café Wi-Fi. To narrow them to Private, end the command with <code>| Set-NetFirewallRule -Profile Private</code> in place of <code>Select-Object</code>, as administrator, or delete the ones you don't need.</p>
 <h2 id="frameworks">4. The page loads but something still refuses the phone</h2>
 <ul>
-<li><strong>Next.js:</strong> the dev server blocks cross-origin requests to its dev-only assets and endpoints, such as hot reload, unless the address is listed. Next.js 15 only warned about it. Add the PC's address to <code>next.config</code>: <code>allowedDevOrigins: ['192.168.1.23']</code>.</li>
+<li><strong>Next.js:</strong> the dev server blocks cross-origin requests to its dev-only assets and endpoints unless the address is listed. Next.js 15 only warned about it. Add the PC's address to <code>next.config</code>: <code>allowedDevOrigins: ['192.168.1.23']</code>.</li>
 <li><strong>Django:</strong> with <code>DEBUG = True</code> and an empty <code>ALLOWED_HOSTS</code>, only <code>localhost</code>, <code>127.0.0.1</code> and <code>[::1]</code> are accepted. The phone gets a 400 until you add <code>'192.168.1.23'</code> to <code>ALLOWED_HOSTS</code>.</li>
 <li><strong>Vite:</strong> IP addresses are allowed. A host name such as <code>mypc.local</code> has to be in <code>server.allowedHosts</code>.</li>
 <li><strong>URLs in <code>.env</code>:</strong> a value such as <code>NEXTAUTH_URL=http://localhost:3000</code> or an API base URL on localhost sends the phone to its own localhost. Sign-in redirects break first. Use the PC's address while you test.</li>
@@ -86,7 +86,7 @@
 <p><a href="https://rigsweep.com/">RigSweep</a>'s <strong>This PC → Dev network</strong> page runs the checks above for each dev server on the PC. It shows the address to type (Wi-Fi, Ethernet or Tailscale, with virtual adapters left out) and whether the server listens on localhost only, with the flag for its framework. It reads Windows Firewall for the network's Public or Private type, a rule for the port and Block rules for the program, and it checks <code>allowedDevOrigins</code> and <code>.env</code> keys that point at localhost.</p>
 <p>It can make three changes, each after a confirmation, logged to History and undoable:</p>
 <ul>
-<li>Open the port with one rule, <code>RigSweep-LAN-TCP-&lt;port&gt;</code>: TCP, Private and Domain networks, local subnet only. It closes after 1 or 8 hours, or when the server stops, or stays open until you close it.</li>
+<li>Open the port with one rule, <code>RigSweep-LAN-TCP-&lt;port&gt;</code>: TCP, Private and Domain networks, local subnet only. It closes after 1 or 8 hours, or when the server stops, or stays open until you close it. RigSweep has to be running to close it: if its time runs out while RigSweep is closed, the rule closes within a minute of the next start.</li>
 <li>Turn off the Block rules that stop the server's program.</li>
 <li>Set a Public network to Private.</li>
 </ul>
@@ -101,7 +101,7 @@
 <h3>Why does it still fail after I allowed the port?</h3>
 <p>Check the network category with <code>Get-NetConnectionProfile</code>: a rule for Private networks does nothing while the Wi-Fi is set to Public. Also look for Block rules for node.exe or python.exe, which Windows creates when someone clicks Cancel on its firewall prompt. A Block rule wins over every Allow rule.</p>
 <h3>Is it safe to open a dev server to the network?</h3>
-<p>On a trusted home or office network, for a while, with a rule limited to one port, Private networks and the local subnet. Never on public Wi-Fi, never for debugger ports such as 9229 or 9222, and remove the rule when you are done.</p>]]></content:encoded>
+<p>Yes on a home or office network you trust, for as long as you test, with a rule limited to one port, Private networks and the local subnet. Don't do it on public Wi-Fi or for debugger ports such as 9229 or 9222, and remove the rule when you are done.</p>]]></content:encoded>
 </item>
 <item>
 <title>Claude Code chat history on Windows: where it's stored and how to clean it</title>
