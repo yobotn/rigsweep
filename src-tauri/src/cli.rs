@@ -69,14 +69,15 @@ pub fn try_run(args: &[String]) -> bool {
             0
         }
     } else if has("--free-port") {
-        let prefer = args.iter().position(|a| a.eq_ignore_ascii_case("--prefer")).and_then(|i| args.get(i + 1));
-        match prefer.map(|p| p.parse::<u16>().ok().filter(|p| *p != 0)) {
+        let prefer = args.iter().position(|a| a.eq_ignore_ascii_case("--prefer")).map(|i| args.get(i + 1));
+        match prefer.map(|p| p.and_then(|p| p.parse::<u16>().ok()).filter(|p| *p != 0)) {
             Some(None) => {
                 eprintln!("usage: rigsweep --free-port [--prefer <port>] [--json]");
                 2
             }
             prefer => {
-                let here = std::env::current_dir().ok().map(|d| d.display().to_string());
+                // the folder's name only: other users of Keeprun see hold labels
+                let here = std::env::current_dir().ok().and_then(|d| d.file_name().map(|n| n.to_string_lossy().into_owned()));
                 match crate::freeport::free_port(prefer.flatten(), here.as_deref()) {
                     Ok(p) if json_out => {
                         print_json(&json!(p));

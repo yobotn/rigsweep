@@ -55,10 +55,18 @@ fn clean_label(label: Option<&str>) -> Option<String> {
 
 /// A free port, held for HOLD_SECS: from Keeprun when it runs, else from RigSweep's own holds.
 pub fn free_port(prefer: Option<u16>, label: Option<&str>) -> Result<FreePort, String> {
-    if let Some(p) = keeprun_free_port(prefer, label) {
-        return Ok(p);
+    if crate::elevation::is_elevated() {
+        // the holds file is in a folder the user can write: an admin process writing there
+        // could be sent elsewhere through a link
+        return Err("Run it without admin rights".into());
     }
-    own_free_port(prefer, label)
+    match keeprun_free_port(prefer, label) {
+        Ok(p) => Ok(p),
+        // Keeprun runs but did not answer: holding a port of our own could clash with its holds
+        Err(Fail::Timeout) => Err("Keeprun did not answer in time; try again".into()),
+        // not installed, service down, or a Keeprun without `port`
+        Err(Fail::Other) => own_free_port(prefer, label),
+    }
 }
 
 // ---------- Keeprun ----------
@@ -80,47 +88,62 @@ fn keeprun_exe() -> Option<PathBuf> {
 
 /// Run keeprun.exe with `args` and return its stdout, when it exits 0 within 5 seconds.
 /// None when Keeprun is not installed, its service is down, or this user may not use it.
-fn keeprun(args: &[&str]) -> Option<String> {
-    let exe = keeprun_exe()?;
+enum Fail {
+    Timeout,
+    Other,
+}
+
+fn keeprun(args: &[&str]) -> Result<String, Fail> {
+    // Never as admin: the environment comes from the user, and the GUI only labels rows with it
+    if crate::elevation::is_elevated() {
+        return Err(Fail::Other);
+    }
+    let exe = keeprun_exe().ok_or(Fail::Other)?;
     // Run it from its own folder: Keeprun before 0.10 reads an unknown command such as `port`
     // as a saved task of the app whose folder holds the current folder, and would run it.
-    let mut child = Command::new(&exe)
-        .current_dir(exe.parent()?)
+    let mut cmd = Command::new(&exe);
+    for (k, _) in std::env::vars_os() {
+        if k.to_string_lossy().to_ascii_uppercase().starts_with("KEEPRUN_") {
+            cmd.env_remove(k);
+        }
+    }
+    let mut child = cmd
+        .current_dir(exe.parent().ok_or(Fail::Other)?)
         .args(args)
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
         .creation_flags(CREATE_NO_WINDOW)
         .spawn()
-        .ok()?;
-    let deadline = Instant::now() + Duration::from_secs(5);
+        .map_err(|_| Fail::Other)?;
+    let deadline = Instant::now() + Duration::from_secs(8);
     loop {
         match child.try_wait() {
             Ok(Some(status)) if status.success() => break,
-            Ok(Some(_)) | Err(_) => return None,
+            Ok(Some(_)) | Err(_) => return Err(Fail::Other),
             Ok(None) if Instant::now() >= deadline => {
                 let _ = child.kill();
-                return None;
+                let _ = child.wait();
+                return Err(Fail::Timeout);
             }
             Ok(None) => std::thread::sleep(Duration::from_millis(25)),
         }
     }
     let mut out = String::new();
-    std::io::Read::read_to_string(child.stdout.as_mut()?, &mut out).ok()?;
-    Some(out)
+    let stdout = child.stdout.as_mut().ok_or(Fail::Other)?;
+    std::io::Read::read_to_string(stdout, &mut out).map_err(|_| Fail::Other)?;
+    Ok(out)
 }
 
-fn keeprun_free_port(prefer: Option<u16>, label: Option<&str>) -> Option<FreePort> {
-    let prefer = prefer.map(|p| p.to_string());
-    let label = clean_label(label);
+fn keeprun_free_port(prefer: Option<u16>, label: Option<&str>) -> Result<FreePort, Fail> {
+    let prefer = prefer.map(|p| format!("--prefer={p}"));
+    // one argument, so a label starting with '-' is never read as an option
+    let label = clean_label(label).map(|l| format!("--for={l}"));
     let mut args = vec!["port", "--json"];
-    if let Some(p) = &prefer {
-        args.extend(["--prefer", p]);
-    }
-    if let Some(l) = &label {
-        args.extend(["--for", l]);
-    }
-    serde_json::from_str::<FreePort>(&keeprun(&args)?).ok().filter(|p| p.port != 0)
+    args.extend(prefer.as_deref());
+    args.extend(label.as_deref());
+    let out = keeprun(&args)?;
+    serde_json::from_str::<FreePort>(&out).ok().filter(|p| p.port != 0).ok_or(Fail::Other)
 }
 
 #[derive(Deserialize)]
@@ -137,7 +160,7 @@ struct KeeprunPorts {
 /// Process id -> Keeprun app id, for the processes on `port` that Keeprun runs as apps.
 /// Empty when Keeprun is not installed or does not answer.
 pub fn keeprun_apps_on(port: u16) -> HashMap<u32, String> {
-    let Some(out) = keeprun(&["ports", &port.to_string(), "--json"]) else { return HashMap::new() };
+    let Ok(out) = keeprun(&["ports", &port.to_string(), "--json"]) else { return HashMap::new() };
     let Ok(r) = serde_json::from_str::<KeeprunPorts>(&out) else { return HashMap::new() };
     r.listening.into_iter().filter_map(|h| Some((h.pid, h.app?))).collect()
 }
