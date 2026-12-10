@@ -21,14 +21,15 @@ These print to the terminal they were started from, or to a file or pipe, and ne
 - `rigsweep.exe --disk-report [--json]`: free space per drive and everything Dev Disk finds: package and tool caches, Windows leftovers, old build and dependency folders per project, git worktrees, Docker / WSL virtual disks. Read-only.
 - `rigsweep.exe --disk-clean --safe --dry-run [--json]`: lists the caches that rebuild themselves (npm, pip, temp files older than a week, Windows Update downloads…) and how much emptying them would free.
 - `rigsweep.exe --disk-clean --safe [--json]`: empties exactly that list and reports the space freed and the system drive's free space before and after. Projects, worktrees, the Recycle Bin, virtual disks and caches that are slow to download again are never touched from the command line; clean those in the app, where each step is confirmed.
-- `rigsweep.exe --port 3000 [--json]`: which processes hold a local port, with PID and command line.
+- `rigsweep.exe --port 3000 [--json]`: which processes hold a local port, with PID and command line, and the Keeprun app a listener belongs to (restart it with `kr restart` instead of ending it).
+- `rigsweep.exe --free-port [--prefer 5173] [--json]`: a free port for a server an agent starts itself (tests, a preview, a second worktree). Prints only the number and holds the port for 5 minutes, so two agents asking at once never get the same one. When [Keeprun](https://keeprun.app/) runs on the PC, the port comes from Keeprun, which also keeps its apps' ports out. With `--json`: `{port, held_until, hold_secs, source}`.
 - `rigsweep.exe --lan 3000 [--json]` (since 0.15.0): why a phone or another PC on the same network can't open the dev server on that port, as steps: the address to use, a server listening on localhost only, Windows Firewall (no rule, a Block rule, a Public network), Next.js `allowedDevOrigins`, `package.json` scripts pinned to localhost and `.env` keys on localhost (names only). Read-only: the firewall is changed in the app.
 - `rigsweep.exe --mcp`: a [Model Context Protocol](https://modelcontextprotocol.io/) server on stdin / stdout (see below).
-- `rigsweep.exe --help` and `--version` (since 0.12.1): the command list and the installed version. Exit codes: 0 ok, 2 bad usage.
+- `rigsweep.exe --help` and `--version` (since 0.12.1): the command list and the installed version. Exit codes: 0 ok, 1 failed, 2 bad usage.
 
 ## MCP server for AI agents
 
-`rigsweep.exe --mcp` lets an agent such as Claude Code, Cursor or Codex check disk space and free it on its own. Tools: `drive_space`, `disk_report`, `free_disk_space` (a dry run unless `dry_run` is `false`; only caches that rebuild themselves), `port_owner` and `lan_check` (the `--lan` check, with steps the agent can carry out in the project; it never changes the firewall), plus `report_cleanup`: after an agent removed folders RigSweep asked it to check (git worktrees, program leftovers), it passes the paths, and RigSweep verifies each is gone and counts the size it measured itself, never a size the agent states. To add it to Claude Code:
+`rigsweep.exe --mcp` lets an agent such as Claude Code, Cursor or Codex check disk space and free it on its own. Tools: `drive_space`, `disk_report`, `free_disk_space` (a dry run unless `dry_run` is `false`; only caches that rebuild themselves), `free_port` (the `--free-port` port, held for 5 minutes), `port_owner` and `lan_check` (the `--lan` check, with steps the agent can carry out in the project; it never changes the firewall), plus `report_cleanup`: after an agent removed folders RigSweep asked it to check (git worktrees, program leftovers), it passes the paths, and RigSweep verifies each is gone and counts the size it measured itself, never a size the agent states. To add it to Claude Code:
 
 ```
 claude mcp add rigsweep -- "C:\Program Files\RigSweep\rigsweep.exe" --mcp
@@ -37,6 +38,8 @@ claude mcp add rigsweep -- "C:\Program Files\RigSweep\rigsweep.exe" --mcp
 Other clients take the same command in their MCP settings: `{"command": "C:\\Program Files\\RigSweep\\rigsweep.exe", "args": ["--mcp"]}`. Use the path RigSweep was installed to.
 
 Claude Desktop: install `rigsweep-<version>.mcpb` from the [latest release](https://github.com/yobotn/rigsweep/releases/latest); it holds its own copy of `rigsweep.exe`, so RigSweep doesn't have to be installed. RigSweep is also in the [MCP Registry](https://registry.modelcontextprotocol.io/) as `io.github.yobotn/rigsweep`.
+
+The `free-port` skill tells agents to take a port from `free_port` before starting a server: copy [`skills/free-port/SKILL.md`](https://github.com/yobotn/rigsweep/blob/main/skills/free-port/SKILL.md) to `%USERPROFILE%\.claude\skills\free-port\` for Claude Code.
 
 ## Using it from an agent or script
 

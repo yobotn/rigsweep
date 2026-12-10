@@ -22,7 +22,8 @@
     { "name": "drive_space", "description": "Size and free space of every drive." },
     { "name": "disk_report", "description": "What takes disk space: caches, old build and dependency folders, agent worktrees, Claude Code chats per project, Docker/WSL disks. Read-only." },
     { "name": "free_disk_space", "description": "Empty only caches that rebuild themselves. A dry run unless dry_run=false." },
-    { "name": "port_owner", "description": "Which processes hold a local TCP/UDP port, with PID and command line." },
+    { "name": "port_owner", "description": "Which processes hold a local TCP/UDP port, with PID, command line and the Keeprun app it belongs to." },
+    { "name": "free_port", "description": "A free TCP port for a server you start yourself, held for 5 minutes so no other agent gets it. Asks Keeprun when it runs." },
     { "name": "lan_check", "description": "Why another device can't open a dev server on this PC: address, localhost-only listening, Windows Firewall, Next.js allowedDevOrigins, .env keys on localhost. Read-only." },
     { "name": "report_cleanup", "description": "Tell RigSweep which folders it handed you that you deleted. Paths only: it verifies they are gone and counts its own measured size." }
   ],

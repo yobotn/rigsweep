@@ -208,8 +208,8 @@ Python 和 Java 也会运行普通的桌面应用，因此对于这两者，只�
 - 📡 **监视器**：可以分别关闭按进程的 GPU 和显存、AI 负载、网络、温度和磁盘健康警报。关闭的监视器从不采样，因此不占用 CPU。
 
 ### 给 AI 智能体和脚本用
-- ⌨️ **无界面命令**，**无需管理员权限**：`rigsweep --disk-report --json`、`rigsweep --disk-clean --safe [--dry-run] --json`、`rigsweep --port 3000 --json` 和 `rigsweep --lan 3000 --json`。
-- 🔌 **MCP 服务器**：`rigsweep --mcp` 为 Claude Code、Cursor 或 Codex 提供 `drive_space`、`disk_report`、`free_disk_space`（除非另行指定，否则只做演练）、`port_owner` 和 `lan_check`（查明手机为何打不开你的开发服务器；只读），以及 `report_cleanup`（代理删除了 RigSweep 请它检查的文件夹后，告诉 RigSweep 路径，RigSweep 确认它们已不存在，再按自己测得的大小计入） 这几个工具。在 Claude Code 中：`claude mcp add rigsweep -- "C:\Program Files\RigSweep\rigsweep.exe" --mcp`。 Claude Desktop：从[最新版本](https://github.com/yobotn/rigsweep/releases/latest)安装 `rigsweep-<版本>.mcpb`。它也以 `io.github.yobotn/rigsweep` 收录在 [MCP Registry](https://registry.modelcontextprotocol.io/) 中。
+- ⌨️ **无界面命令**，**无需管理员权限**：`rigsweep --disk-report --json`、`rigsweep --disk-clean --safe [--dry-run] --json`、`rigsweep --port 3000 --json` 和 `rigsweep --free-port --json`, `rigsweep --lan 3000 --json`。
+- 🔌 **MCP 服务器**：`rigsweep --mcp` 为 Claude Code、Cursor 或 Codex 提供 `drive_space`、`disk_report`、`free_disk_space`（除非另行指定，否则只做演练）、`free_port`, `port_owner` 和 `lan_check`（查明手机为何打不开你的开发服务器；只读），以及 `report_cleanup`（代理删除了 RigSweep 请它检查的文件夹后，告诉 RigSweep 路径，RigSweep 确认它们已不存在，再按自己测得的大小计入） 这几个工具。在 Claude Code 中：`claude mcp add rigsweep -- "C:\Program Files\RigSweep\rigsweep.exe" --mcp`。 Claude Desktop：从[最新版本](https://github.com/yobotn/rigsweep/releases/latest)安装 `rigsweep-<版本>.mcpb`。它也以 `io.github.yobotn/rigsweep` 收录在 [MCP Registry](https://registry.modelcontextprotocol.io/) 中。
 - 📖 完整参考：[rigsweep.com/cli](https://rigsweep.com/cli/)。
 
 ### 更新由你决定

@@ -352,6 +352,10 @@ pub struct PortOwner {
     pub proto: String,
     /// states of its sockets on that port, "LISTEN", "ESTABLISHED", ...
     pub states: Vec<String>,
+    /// the Keeprun app this process belongs to: Keeprun restarts it, so restart it there
+    /// (`kr restart <app>`) instead of ending it
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub keeprun_app: Option<String>,
 }
 
 /// Processes with a socket bound to local port `port`, listening ones first. TIME_WAIT leftovers (PID 0) are
@@ -397,6 +401,13 @@ pub fn port_owner(port: u16) -> Vec<PortOwner> {
         if o.pid == 4 && o.name.is_empty() {
             // http.sys / SMB ports belong to the kernel
             o.name = "System".into();
+        }
+    }
+    // a listener Keeprun runs as an app: ending it only makes Keeprun start it again
+    if found.iter().any(|o| o.states.iter().any(|s| s == "LISTEN")) {
+        let apps = crate::freeport::keeprun_apps_on(port);
+        for o in &mut found {
+            o.keeprun_app = apps.get(&o.pid).cloned();
         }
     }
     found.sort_by_key(|o| (!o.states.iter().any(|s| s == "LISTEN") && o.proto != "udp", o.pid));

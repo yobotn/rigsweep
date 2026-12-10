@@ -18,6 +18,7 @@ mod elevation;
 mod engine;
 mod finders;
 mod flashes;
+mod freeport;
 mod gpu;
 mod handoff;
 mod hardware;

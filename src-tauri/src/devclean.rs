@@ -107,6 +107,18 @@ fn manager_of(cmd_lower: &str) -> Option<&'static str> {
     MANAGERS.iter().find(|(m, _)| cmd_lower.contains(m)).map(|(_, n)| *n)
 }
 
+/// Keeprun's service runs dev apps on purpose and restarts them when they end. Matched on the
+/// process name: an unelevated scan can't read the service's command line.
+const KEEPRUN_AGENT: &str = "keeprun-agent.exe";
+
+/// The process manager a process is, by its lowercased name and command line.
+fn manager_of_proc(name_lower: &str, cmd_lower: &str) -> Option<&'static str> {
+    if name_lower == KEEPRUN_AGENT {
+        return Some("Keeprun");
+    }
+    manager_of(cmd_lower)
+}
+
 /// Command lines the user marked "Keep this" (a deliberately detached job), lowercased.
 static KEEP: std::sync::RwLock<Vec<String>> = std::sync::RwLock::new(Vec::new());
 
@@ -790,10 +802,10 @@ pub fn scan(sys: &System, tracker: &mut IdleTracker, idle_minutes: u32) -> DevRe
         let protected = !owner.is_empty() || pid == me;
         // the process itself or one of its living ancestors is a pm2 / forever daemon
         let manager = {
-            let (mut m, mut cur, mut hops) = (manager_of(&cmd.to_lowercase()), parent, 0);
+            let (mut m, mut cur, mut hops) = (manager_of_proc(&name.to_ascii_lowercase(), &cmd.to_lowercase()), parent, 0);
             while let (None, Some(a), true) = (m, cur, hops < 12) {
                 let Some(ap) = get(a) else { break };
-                m = manager_of(&cmdline(ap).to_lowercase());
+                m = manager_of_proc(&lower_name(ap), &cmdline(ap).to_lowercase());
                 cur = live_parent(ap);
                 hops += 1;
             }
@@ -1110,7 +1122,7 @@ mod tests {
         assert_eq!(project_label("", &mut root_at), "");
     }
 
-    use super::{auto_targets, describe, is_kept, manager_of, set_keep, verify_target, DevProc, DevReport, KillTarget};
+    use super::{auto_targets, describe, is_kept, manager_of, manager_of_proc, set_keep, verify_target, DevProc, DevReport, KillTarget};
 
     #[test]
     fn auto_cleanup_only_takes_long_watched_quiet_stale_runtimes() {
@@ -1261,6 +1273,8 @@ mod tests {
         let fv = "node C:/Users/me/AppData/Roaming/npm/node_modules/forever/bin/monitor app.js";
         assert_eq!(manager_of(&fv.to_lowercase()), Some("forever"));
         assert_eq!(manager_of("node server.js"), None);
+        assert_eq!(manager_of_proc("keeprun-agent.exe", ""), Some("Keeprun"));
+        assert_eq!(manager_of_proc("node.exe", "node server.js"), None);
         set_keep(&["  Node Worker.JS --loop ".into()]);
         assert!(is_kept("node worker.js --loop"));
         assert!(!is_kept("node worker.js"));

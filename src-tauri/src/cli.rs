@@ -6,6 +6,9 @@
 //!                                             empty the caches that rebuild themselves (the same
 //!                                             set as the weekly automatic cleanup)
 //!   rigsweep --port <n> [--json]              which processes hold a local port
+//!   rigsweep --free-port [--prefer <n>] [--json]
+//!                                             a free port for a server an agent starts itself,
+//!                                             held for 5 minutes (asks Keeprun when it runs)
 //!   rigsweep --lan <n> [--json]               why other devices can't open the dev server on port n
 //!   rigsweep --mcp                            Model Context Protocol server on stdin/stdout
 //!   rigsweep --help | --version
@@ -17,7 +20,7 @@ use std::io::{BufRead, Write};
 
 use crate::{devdisk, hardware, netmon};
 
-const FLAGS: &[&str] = &["--disk-report", "--disk-clean", "--port", "--lan", "--mcp", "--help", "-h", "/?", "--version", "-V"];
+const FLAGS: &[&str] = &["--disk-report", "--disk-clean", "--port", "--free-port", "--lan", "--mcp", "--help", "-h", "/?", "--version", "-V"];
 
 const HELP: &str = "RigSweep: free up RAM, CPU and disk on Windows dev machines.
 Run without arguments to open the app. Headless commands (no administrator rights needed):
@@ -26,11 +29,13 @@ Run without arguments to open the app. Headless commands (no administrator right
   rigsweep --disk-clean --safe [--dry-run] [--json]
                                                    empty the caches that rebuild themselves
   rigsweep --port <n> [--json]                     which processes hold a local port
+  rigsweep --free-port [--prefer <n>] [--json]     a free port for a server you start yourself; prints
+                                                   the number and holds it for 5 minutes
   rigsweep --lan <n> [--json]                      why other devices can't open the dev server on port n
   rigsweep --mcp                                   Model Context Protocol server on stdin/stdout
   rigsweep --help | --version
 
-Exit codes: 0 ok, 2 bad usage. Docs: https://rigsweep.com/cli/";
+Exit codes: 0 ok, 1 failed, 2 bad usage. Docs: https://rigsweep.com/cli/";
 
 /// Run a headless command if `args` asks for one. Returns false when the GUI should start.
 pub fn try_run(args: &[String]) -> bool {
@@ -62,6 +67,31 @@ pub fn try_run(args: &[String]) -> bool {
             let r = clean_safe(has("--dry-run"));
             if json_out { print_json(&r) } else { print_clean(&r) }
             0
+        }
+    } else if has("--free-port") {
+        let prefer = args.iter().position(|a| a.eq_ignore_ascii_case("--prefer")).and_then(|i| args.get(i + 1));
+        match prefer.map(|p| p.parse::<u16>().ok().filter(|p| *p != 0)) {
+            Some(None) => {
+                eprintln!("usage: rigsweep --free-port [--prefer <port>] [--json]");
+                2
+            }
+            prefer => {
+                let here = std::env::current_dir().ok().map(|d| d.display().to_string());
+                match crate::freeport::free_port(prefer.flatten(), here.as_deref()) {
+                    Ok(p) if json_out => {
+                        print_json(&json!(p));
+                        0
+                    }
+                    Ok(p) => {
+                        println!("{}", p.port);
+                        0
+                    }
+                    Err(e) => {
+                        eprintln!("{e}");
+                        1
+                    }
+                }
+            }
         }
     } else if has("--lan") {
         match args.iter().position(|a| a.eq_ignore_ascii_case("--lan")).and_then(|i| args.get(i + 1)).and_then(|p| p.parse::<u16>().ok()) {
@@ -100,6 +130,9 @@ pub fn try_run(args: &[String]) -> bool {
                         println!("{} (PID {}) {} {}  {}", o["name"].as_str().unwrap_or(""), o["pid"], o["proto"].as_str().unwrap_or(""),
                             o["states"].as_array().map(|s| s.iter().filter_map(|x| x.as_str()).collect::<Vec<_>>().join(",")).unwrap_or_default(),
                             o["cmd"].as_str().unwrap_or(""));
+                        if let Some(app) = o["keeprun_app"].as_str() {
+                            println!("  Keeprun runs this as app {app}: restart it with `kr restart {app}`, don't end it.");
+                        }
                     }
                 }
                 0
@@ -280,8 +313,10 @@ fn tools() -> Value {
           "inputSchema": { "type": "object", "properties": {} } },
         { "name": "free_disk_space", "description": "Empty only the caches that rebuild themselves on the next install or build (never projects, worktrees, the Recycle Bin or downloads that are slow to get back). Defaults to a dry run that only reports what would be freed; pass dry_run=false to clean.",
           "inputSchema": { "type": "object", "properties": { "dry_run": { "type": "boolean", "default": true } } } },
-        { "name": "port_owner", "description": "Which processes hold a local TCP/UDP port (e.g. why port 3000 is already in use), with PID and command line.",
+        { "name": "port_owner", "description": "Which processes hold a local TCP/UDP port (e.g. why port 3000 is already in use), with PID and command line. keeprun_app names the Keeprun app a listener belongs to: restart it with `kr restart <app>` instead of ending it.",
           "inputSchema": { "type": "object", "properties": { "port": { "type": "integer", "minimum": 1, "maximum": 65535 } }, "required": ["port"] } },
+        { "name": "free_port", "description": "A free TCP port for a server you start yourself (tests, a scratch or preview server, a second worktree). Call it before starting such a server instead of trying 3000, 3001... and pass the port to it (PORT=<port>, --port <port>). The port is held for hold_secs (5 minutes) so no other agent gets it meanwhile; start the server within that time. When Keeprun runs on this PC, the port comes from Keeprun, which also keeps its apps' ports out. Returns {port, held_until (Unix seconds), hold_secs, source}.",
+          "inputSchema": { "type": "object", "properties": { "prefer": { "type": "integer", "minimum": 1, "maximum": 65535, "description": "Use this port when it is free, e.g. the port the project usually takes." }, "for": { "type": "string", "description": "Who the port is for. Defaults to the current folder." } } } },
         { "name": "lan_check", "description": "Why another device (a phone, a second PC) can't open a dev server running on this Windows PC, and what to fix: the address to use (Wi-Fi/Ethernet, Tailscale), whether the server listens on localhost only and the flag that fixes it, Windows Firewall rules and the network's Public/Private type, Next.js allowedDevOrigins, package.json scripts pinned to localhost, and .env keys pointing at localhost (names only, never values). Read-only: firewall changes are made by the user in the RigSweep app.",
           "inputSchema": { "type": "object", "properties": { "port": { "type": "integer", "minimum": 1, "maximum": 65535 } }, "required": ["port"] } },
         { "name": "report_cleanup", "description": "After you deleted folders that RigSweep asked you to check (git worktrees, program leftovers), tell it which paths so it can count the space as freed with your help. Pass the exact paths only, never sizes: RigSweep checks each path is really gone and credits the size it measured itself. Paths it never handed to an AI, or that still exist, count for nothing. Deletes nothing.",
@@ -304,6 +339,15 @@ fn call_tool(name: &str, args: &Value) -> Result<Value, String> {
         "port_owner" => {
             let p = args["port"].as_u64().filter(|p| (1..=65535).contains(p)).ok_or("port must be 1-65535")?;
             Ok(json!(netmon::port_owner(p as u16)))
+        }
+        "free_port" => {
+            let prefer = match &args["prefer"] {
+                Value::Null => None,
+                v => Some(v.as_u64().filter(|p| (1..=65535).contains(p)).ok_or("prefer must be 1-65535")? as u16),
+            };
+            let here = std::env::current_dir().ok().map(|d| d.display().to_string());
+            let label = args["for"].as_str().map(str::to_string).or(here);
+            Ok(json!(crate::freeport::free_port(prefer, label.as_deref())?))
         }
         "lan_check" => {
             let p = args["port"].as_u64().filter(|p| (1..=65535).contains(p)).ok_or("port must be 1-65535")?;
@@ -334,7 +378,7 @@ fn mcp() {
                 "protocolVersion": msg["params"]["protocolVersion"].as_str().unwrap_or("2025-06-18"),
                 "capabilities": { "tools": {} },
                 "serverInfo": { "name": "rigsweep", "version": env!("CARGO_PKG_VERSION") },
-                "instructions": "RigSweep frees disk space on Windows developer PCs. Call disk_report first; free_disk_space only empties caches that rebuild themselves and is a dry run unless dry_run=false.",
+                "instructions": "RigSweep frees disk space on Windows developer PCs. Call disk_report first; free_disk_space only empties caches that rebuild themselves and is a dry run unless dry_run=false. Before starting a server of your own (tests, a preview), get its port from free_port instead of trying ports; port_owner says what holds a port.",
             })),
             "ping" => Ok(json!({})),
             "tools/list" => Ok(json!({ "tools": tools() })),

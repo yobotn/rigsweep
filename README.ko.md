@@ -208,8 +208,8 @@ CPU-Z, GPU-Z, CrystalDiskInfo, CrystalDiskMark를 열어 확인하던 기본 정
 - 📡 **모니터**: 프로세스별 GPU 및 VRAM, AI 작업량, 네트워크, 온도, 디스크 상태 알림을 따로 끌 수 있습니다. 꺼 둔 모니터는 전혀 수집하지 않으므로 CPU를 쓰지 않습니다.
 
 ### AI 에이전트와 스크립트용
-- ⌨️ **관리자 권한이 필요 없는** 헤드리스 명령: `rigsweep --disk-report --json`, `rigsweep --disk-clean --safe [--dry-run] --json`, `rigsweep --port 3000 --json`, `rigsweep --lan 3000 --json`.
-- 🔌 **MCP 서버**: `rigsweep --mcp`는 Claude Code, Cursor, Codex에 `drive_space`, `disk_report`, `free_disk_space`(따로 지정하지 않으면 시험 실행), `port_owner`, `lan_check`(휴대폰에서 개발 서버가 열리지 않는 이유 확인, 읽기 전용), 그리고 `report_cleanup`(RigSweep이 확인을 맡긴 폴더를 에이전트가 제거하면 경로를 알려 주고, RigSweep은 사라졌는지 확인한 뒤 직접 잰 크기를 기록합니다) 도구를 제공합니다. Claude Code에서는 `claude mcp add rigsweep -- "C:\Program Files\RigSweep\rigsweep.exe" --mcp`. Claude Desktop에서는 [최신 릴리스](https://github.com/yobotn/rigsweep/releases/latest)의 `rigsweep-<버전>.mcpb`를 설치하세요. [MCP Registry](https://registry.modelcontextprotocol.io/)에도 `io.github.yobotn/rigsweep`(으)로 등록되어 있습니다.
+- ⌨️ **관리자 권한이 필요 없는** 헤드리스 명령: `rigsweep --disk-report --json`, `rigsweep --disk-clean --safe [--dry-run] --json`, `rigsweep --port 3000 --json`, `rigsweep --free-port --json`, `rigsweep --lan 3000 --json`.
+- 🔌 **MCP 서버**: `rigsweep --mcp`는 Claude Code, Cursor, Codex에 `drive_space`, `disk_report`, `free_disk_space`(따로 지정하지 않으면 시험 실행), `free_port`, `port_owner`, `lan_check`(휴대폰에서 개발 서버가 열리지 않는 이유 확인, 읽기 전용), 그리고 `report_cleanup`(RigSweep이 확인을 맡긴 폴더를 에이전트가 제거하면 경로를 알려 주고, RigSweep은 사라졌는지 확인한 뒤 직접 잰 크기를 기록합니다) 도구를 제공합니다. Claude Code에서는 `claude mcp add rigsweep -- "C:\Program Files\RigSweep\rigsweep.exe" --mcp`. Claude Desktop에서는 [최신 릴리스](https://github.com/yobotn/rigsweep/releases/latest)의 `rigsweep-<버전>.mcpb`를 설치하세요. [MCP Registry](https://registry.modelcontextprotocol.io/)에도 `io.github.yobotn/rigsweep`(으)로 등록되어 있습니다.
 - 📖 전체 참조 문서: [rigsweep.com/cli](https://rigsweep.com/cli/).
 
 ### 업데이트는 원할 때만
