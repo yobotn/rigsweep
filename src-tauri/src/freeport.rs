@@ -63,15 +63,17 @@ pub fn free_port(prefer: Option<u16>, label: Option<&str>) -> Result<FreePort, S
 
 // ---------- Keeprun ----------
 
-/// keeprun.exe of an installed Keeprun: the folder its installer records, else the default.
+/// keeprun.exe of an installed Keeprun: the folder its installer records, else the default
+/// folder. Both come from HKLM, never from environment variables: the elevated GUI runs it.
 fn keeprun_exe() -> Option<PathBuf> {
     use winreg::enums::{HKEY_LOCAL_MACHINE, KEY_READ};
-    let dir = winreg::RegKey::predef(HKEY_LOCAL_MACHINE)
-        .open_subkey_with_flags(r"Software\Keeprun", KEY_READ)
-        .and_then(|k| k.get_value::<String, _>("InstallDir"))
-        .map(PathBuf::from)
-        .ok()
-        .or_else(|| std::env::var_os("ProgramFiles").map(|p| PathBuf::from(p).join("Keeprun")))?;
+    let hklm = winreg::RegKey::predef(HKEY_LOCAL_MACHINE);
+    let value = |key: &str, name: &str| {
+        hklm.open_subkey_with_flags(key, KEY_READ).and_then(|k| k.get_value::<String, _>(name)).ok().map(PathBuf::from)
+    };
+    let dir = value(r"Software\Keeprun", "InstallDir").or_else(|| {
+        value(r"SOFTWARE\Microsoft\Windows\CurrentVersion", "ProgramFilesDir").map(|p| p.join("Keeprun"))
+    })?;
     let exe = dir.join("keeprun.exe");
     exe.is_file().then_some(exe)
 }
@@ -80,7 +82,10 @@ fn keeprun_exe() -> Option<PathBuf> {
 /// None when Keeprun is not installed, its service is down, or this user may not use it.
 fn keeprun(args: &[&str]) -> Option<String> {
     let exe = keeprun_exe()?;
-    let mut child = Command::new(exe)
+    // Run it from its own folder: Keeprun before 0.10 reads an unknown command such as `port`
+    // as a saved task of the app whose folder holds the current folder, and would run it.
+    let mut child = Command::new(&exe)
+        .current_dir(exe.parent()?)
         .args(args)
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
