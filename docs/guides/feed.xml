@@ -7,6 +7,106 @@
 <language>en</language>
 <atom:link href="https://rigsweep.com/guides/feed.xml" rel="self" type="application/rss+xml" />
 <item>
+<title>EBUSY and EPERM on Windows: find what has the file open</title>
+<link>https://rigsweep.com/guides/ebusy-eperm-file-in-use-windows/</link>
+<guid isPermaLink="true">https://rigsweep.com/guides/ebusy-eperm-file-in-use-windows/</guid>
+<pubDate>Fri, 11 Dec 2026 08:00:00 GMT</pubDate>
+<description>Why npm, Node, cargo and rd fail with EBUSY, EPERM, \</description>
+<content:encoded><![CDATA[<p><strong>On Windows, a file that a process has open can't be deleted or renamed, and a folder can't be deleted while a process has its working folder inside it.</strong> Node reports this as <code>EBUSY</code> or <code>EPERM</code>, cargo as <code>Access is denied. (os error 5)</code>, and Windows' own tools as "being used by another process". On a dev machine the holder is usually a dev server, a watcher, a terminal sitting in that folder, or the program you are rebuilding. Find it, stop it, and run the command again.</p>
+<h2>1. What the error looks like</h2>
+<p>The same lock gives different messages depending on the tool. These are from a Windows 11 PC with Node 24 and npm 11, with one file held open by another process, and one folder holding another process's working folder:</p>
+<div class="tw"><table>
+<thead><tr><th>Tool</th><th>Message</th></tr></thead>
+<tbody>
+<tr><th scope="row">Node <code>fs.unlinkSync</code>, <code>fs.rmdirSync</code>, <code>fs.rm</code></th><td><code>EBUSY: resource busy or locked, unlink '...'</code> (errno -4082)</td></tr>
+<tr><th scope="row">Node <code>fs.rmSync</code> (used by many clean scripts)</th><td><code>EPERM, Permission denied: \\?\C:\Users\you\app\node_modules</code></td></tr>
+<tr><th scope="row">npm, removing or replacing a package</th><td><code>npm error code EBUSY</code>, <code>npm error syscall rename</code>, <code>npm error errno -4082</code></td></tr>
+<tr><th scope="row">Node <code>fs.renameSync</code></th><td><code>EPERM: operation not permitted, rename '...' -&gt; '...'</code> (errno -4048)</td></tr>
+<tr><th scope="row">cargo, rebuilding a program that is running</th><td><code>error: failed to remove file</code> for <code>target\debug\app.exe</code>, caused by <code>Access is denied. (os error 5)</code></td></tr>
+<tr><th scope="row"><code>rd /s /q</code>, <code>Remove-Item -Recurse</code></th><td><code>The process cannot access the file because it is being used by another process.</code></td></tr>
+</tbody>
+</table></div>
+<p>So an <code>EPERM</code> is not always about permissions. Look for a process holding the file first.</p>
+<h2>2. The usual holders on a dev machine</h2>
+<ul>
+<li><strong>A dev server, test runner or watcher</strong> still running from this project, often from a terminal you already closed. See <a href="https://rigsweep.com/guides/claude-code-leftover-processes-windows/">Claude Code and MCP servers left running on Windows</a>.</li>
+<li><strong>A terminal or shell whose current folder is inside it.</strong> A process's working folder can't be deleted. <code>cd ..</code> out of it, or close that tab.</li>
+<li><strong>The program you are rebuilding.</strong> Windows doesn't let cargo, <code>go build</code> or <code>dotnet build</code> replace an <code>.exe</code> that is running.</li>
+<li><strong>Your editor</strong>, or a language server or extension it started, with files from that folder open.</li>
+<li><strong>Windows Defender, Windows Search or OneDrive</strong> reading files that were just written. That lock lasts a moment: running the command again usually works.</li>
+</ul>
+<h2>3. Find the process that holds it</h2>
+<h3>Resource Monitor (built in)</h3>
+<ol>
+<li>Press Win+R, type <code>resmon</code> and press Enter.</li>
+<li>Open the <strong>CPU</strong> tab and expand <strong>Associated Handles</strong>.</li>
+<li>Type part of the path in its search box, for example <code>node_modules</code> or the project folder's name.</li>
+</ol>
+<p>Each row shows the program and its PID.</p>
+<h3>PowerShell, no download</h3>
+<p>Windows has an API for exactly this question: the Restart Manager, the same one Explorer's "file in use" dialog and installers use. This script asks it which processes have a file, or the files in a folder, open. It only reads; it ends nothing. Save it as <code>who-has-it.ps1</code>:</p>
+<pre tabindex="0"><code>param([Parameter(Mandatory)][string[]]$Path)
+Add-Type -Namespace RM -Name Api -MemberDefinition @'
+[StructLayout(LayoutKind.Sequential)] public struct UNIQUE_PROCESS { public int Pid; public System.Runtime.InteropServices.ComTypes.FILETIME Start; }
+[StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)] public struct PROCESS_INFO {
+public UNIQUE_PROCESS Process;
+[MarshalAs(UnmanagedType.ByValTStr, SizeConst = 256)] public string AppName;
+[MarshalAs(UnmanagedType.ByValTStr, SizeConst = 64)] public string ServiceName;
+public int AppType; public uint AppStatus; public uint TSSessionId; [MarshalAs(UnmanagedType.Bool)] public bool Restartable; }
+[DllImport(&quot;rstrtmgr.dll&quot;, CharSet = CharSet.Unicode)] public static extern int RmStartSession(out uint h, int f, System.Text.StringBuilder key);
+[DllImport(&quot;rstrtmgr.dll&quot;, CharSet = CharSet.Unicode)] public static extern int RmRegisterResources(uint h, uint nFiles, string[] files, uint nApps, UNIQUE_PROCESS[] apps, uint nSvc, string[] svcs);
+[DllImport(&quot;rstrtmgr.dll&quot;)] public static extern int RmGetList(uint h, out uint needed, ref uint n, [In, Out] PROCESS_INFO[] info, ref uint reasons);
+[DllImport(&quot;rstrtmgr.dll&quot;)] public static extern int RmEndSession(uint h);
+'@
+$files = foreach ($p in $Path) { $i = Get-Item -LiteralPath $p; if ($i.PSIsContainer) { (Get-ChildItem -LiteralPath $i.FullName -Recurse -File -Force | Select-Object -First 2000).FullName } else { $i.FullName } }
+$h = 0; [void][RM.Api]::RmStartSession([ref]$h, 0, (New-Object Text.StringBuilder 64))
+try {
+[void][RM.Api]::RmRegisterResources($h, $files.Count, [string[]]$files, 0, $null, 0, $null)
+$need = 0; $n = 0; $r = 0
+[void][RM.Api]::RmGetList($h, [ref]$need, [ref]$n, $null, [ref]$r)
+$info = New-Object RM.Api+PROCESS_INFO[] $need; $n = $need
+[void][RM.Api]::RmGetList($h, [ref]$need, [ref]$n, $info, [ref]$r)
+$info | Select-Object -First $n | ForEach-Object { [pscustomobject]@{ PID = $_.Process.Pid; Name = $_.AppName; Service = $_.ServiceName } }
+} finally { [void][RM.Api]::RmEndSession($h) }</code></pre>
+<p>Then:</p>
+<pre tabindex="0"><code>powershell -ExecutionPolicy Bypass -File .\who-has-it.ps1 C:\Users\you\app\node_modules</code></pre>
+<p>For a folder it checks the first 2000 files. No output means no program has those files open. It doesn't see a process whose working folder is inside the folder, because the Restart Manager only tracks files. For that case, look for dev servers and shells started in the project:</p>
+<pre tabindex="0"><code>Get-CimInstance Win32_Process | Where-Object CommandLine -like '*\app\*' | Select-Object ProcessId, Name, CommandLine</code></pre>
+<p>Replace <code>\app\</code> with your project folder's name. A shell started in the folder often doesn't name it on its command line, so check your open terminals too.</p>
+<h3>Sysinternals Handle</h3>
+<p>Microsoft's <a href="https://learn.microsoft.com/sysinternals/downloads/handle">Handle</a> tool lists every open handle whose name contains a string, folders included, not only the files the Restart Manager tracks. Run it from an administrator terminal:</p>
+<pre tabindex="0"><code>handle64 -accepteula C:\Users\you\app\node_modules</code></pre>
+<p>Process Explorer has the same search under <strong>Find</strong> → <strong>Find Handle or DLL</strong>.</p>
+<h2>4. Release it</h2>
+<ul>
+<li><strong>Stop the dev server or watcher</strong> with Ctrl+C in its terminal. If the terminal is gone, check the process first, then end it with its children: <code>taskkill /PID 12345 /T /F</code>.</li>
+<li><strong>Leave the folder</strong> in every terminal: <code>cd ..</code>.</li>
+<li><strong>Stop the program before rebuilding it.</strong> For cargo, that includes a <code>cargo run</code> or <code>cargo watch</code> in another terminal.</li>
+<li><strong>Close the folder in your editor</strong>, or reload the window, if the editor is the holder.</li>
+<li><strong>For short locks from scanners, retry.</strong> In a Node script, <code>await fs.promises.rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 })</code> retries while the file is busy. On Node 24 the synchronous <code>fs.rmSync</code> with the same options failed at once with <code>EPERM</code> in our test, while <code>fs.promises.rm</code> waited and finished 2 seconds later, when the lock was released.</li>
+<li><strong>As a last resort, sign out or restart.</strong> That closes every handle.</li>
+</ul>
+<p>Avoid "unlocker" tools that close another program's handles behind its back. The program keeps running as if the file were still open, and what it writes next can end up corrupt.</p>
+<h2>5. When no process holds it</h2>
+<ul>
+<li><strong>Controlled folder access</strong> (Windows Security → Virus &amp; threat protection → Ransomware protection) blocks unknown programs from changing files in Documents, Desktop and other protected folders. The error is <code>EPERM</code>. Allow the tool there, or keep projects outside protected folders.</li>
+<li><strong>A folder created by an administrator</strong>, for example by an install run from an elevated terminal, can be read but not changed from a normal one. Check its owner in Properties → Security → Advanced.</li>
+</ul>
+<h2>How RigSweep helps</h2>
+<p><a href="https://rigsweep.com/">RigSweep</a> has the same check built in. On This PC → Network, <strong>Who is using it?</strong> takes a file or folder and lists the processes that have it open, through the Restart Manager. For a folder it also lists processes whose working folder is inside it, which the Restart Manager alone misses. It only reads: nothing is ended from there. The Dev Cleanup tab lists dev servers, watchers and agent CLIs left running, with their project folders, and ends them only after you confirm. Dev Disk skips a build folder while a running process works in it.</p>
+<figure><img src="https://rigsweep.com/screenshots/network.png" alt="RigSweep Network tab: Who is using it? takes a port or a file or folder path and lists the processes that hold it" width="1240" height="820" loading="lazy" /><figcaption>This PC → Network: type a port, file or folder and see which process holds it.</figcaption></figure>
+<p>See also: <a href="https://rigsweep.com/guides/delete-node-modules-and-dev-caches-windows/">Delete node_modules, build output and package caches on Windows</a> and <a href="https://rigsweep.com/guides/port-already-in-use-windows/">Port 3000 is already in use on Windows</a>. <a href="https://github.com/yobotn/rigsweep/releases/latest">Download RigSweep</a> (free, MIT).</p>
+<h2 id="faq">FAQ</h2>
+<h3>What does EBUSY: resource busy or locked mean on Windows?</h3>
+<p>A process has the file open, or has its working folder inside the folder you are deleting, so Windows refuses to delete or rename it. Find that process with Resource Monitor (CPU tab, Associated Handles), stop it, and run the command again.</p>
+<h3>Why does Node say EPERM when the file is just in use?</h3>
+<p>On Windows a sharing violation can surface as EPERM instead of EBUSY. In Node 24, fs.rmSync reports a locked node_modules as &quot;EPERM, Permission denied&quot;, while fs.unlinkSync and fs.rm report EBUSY for the same lock. Look for a process holding the file before you change any permissions.</p>
+<h3>Why does cargo build fail with Access is denied (os error 5)?</h3>
+<p>The program you are rebuilding is still running, so cargo can't replace its .exe in target\debug or target\release. Stop the program (or the test or dev server running it) and build again.</p>
+<h3>I closed everything and still can't delete node_modules. What now?</h3>
+<p>Check for a terminal or shell whose current folder is inside it, and for dev servers or watchers left running from closed terminals. If nothing holds it, the cause may be Controlled folder access in Windows Security, or a folder owned by an administrator. Signing out or restarting releases every handle.</p>]]></content:encoded>
+</item>
+<item>
 <title>Your phone can't reach your dev server on Windows</title>
 <link>https://rigsweep.com/guides/phone-cant-reach-dev-server-windows/</link>
 <guid isPermaLink="true">https://rigsweep.com/guides/phone-cant-reach-dev-server-windows/</guid>
@@ -318,7 +418,7 @@ Select-Object ProcessId, Name, CreationDate, CommandLine | Format-List</code></p
 <li>Maven artifacts built with <code>mvn install</code> are never deleted.</li>
 <li>Nothing is deleted until you confirm, and every folder is checked again right before deletion. A long cleanup can be paused, resumed or stopped.</li>
 </ul>
-<p>Prefer a terminal tool for <code>node_modules</code> only? See <a href="https://rigsweep.com/compare/npkill/">RigSweep vs npkill</a>. <a href="https://github.com/yobotn/rigsweep/releases/latest">Download RigSweep</a> (Windows 10 and 11, MIT).</p>
+<p>Prefer a terminal tool for <code>node_modules</code> only? See <a href="https://rigsweep.com/compare/npkill/">RigSweep vs npkill</a>. Delete fails with <code>EBUSY</code> or <code>EPERM</code>? See <a href="https://rigsweep.com/guides/ebusy-eperm-file-in-use-windows/">EBUSY and EPERM on Windows</a>. <a href="https://github.com/yobotn/rigsweep/releases/latest">Download RigSweep</a> (Windows 10 and 11, MIT).</p>
 <h2 id="faq">FAQ</h2>
 <h3>Is it safe to delete node_modules?</h3>
 <p>Yes, if the project has a <code>package.json</code> and a lockfile. The next <code>npm install</code> (or pnpm, Yarn or Bun install) restores it. Close dev servers and editors using the project first so no files are locked.</p>

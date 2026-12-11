@@ -212,7 +212,7 @@
     <li>Maven artifacts built with <code>mvn install</code> are never deleted.</li>
     <li>Nothing is deleted until you confirm, and every folder is checked again right before deletion. A long cleanup can be paused, resumed or stopped.</li>
     </ul>
-    <p>Prefer a terminal tool for <code>node_modules</code> only? See <a href="/compare/npkill/">RigSweep vs npkill</a>. <a href="https://github.com/yobotn/rigsweep/releases/latest">Download RigSweep</a> (Windows 10 and 11, MIT).</p>
+    <p>Prefer a terminal tool for <code>node_modules</code> only? See <a href="/compare/npkill/">RigSweep vs npkill</a>. Delete fails with <code>EBUSY</code> or <code>EPERM</code>? See <a href="/guides/ebusy-eperm-file-in-use-windows/">EBUSY and EPERM on Windows</a>. <a href="https://github.com/yobotn/rigsweep/releases/latest">Download RigSweep</a> (Windows 10 and 11, MIT).</p>
     <h2 id="faq">FAQ</h2>
     <h3>Is it safe to delete node_modules?</h3>
     <p>Yes, if the project has a <code>package.json</code> and a lockfile. The next <code>npm install</code> (or pnpm, Yarn or Bun install) restores it. Close dev servers and editors using the project first so no files are locked.</p>

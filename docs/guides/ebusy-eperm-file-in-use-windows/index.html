@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EBUSY and EPERM on Windows: find what has the file open · RigSweep</title>
+  <meta name="description" content="Why npm, Node, cargo and rd fail with EBUSY, EPERM, &quot;Access is denied (os error 5)&quot; or &quot;being used by another process&quot; on Windows, how to find the process that holds the file or folder, and what to stop." />
+  <meta name="keywords" content="windows, node, rust, beginners" />
+  <link rel="canonical" href="https://rigsweep.com/guides/ebusy-eperm-file-in-use-windows/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="RigSweep" />
+  <meta property="og:title" content="EBUSY and EPERM on Windows: find what has the file open · RigSweep" />
+  <meta property="og:description" content="Why npm, Node, cargo and rd fail with EBUSY, EPERM, &quot;Access is denied (os error 5)&quot; or &quot;being used by another process&quot; on Windows, how to find the process that holds the file or folder, and what to stop." />
+  <meta property="og:url" content="https://rigsweep.com/guides/ebusy-eperm-file-in-use-windows/" />
+  <meta property="og:image" content="https://rigsweep.com/social.png?v=039d78cc" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#0b0e13" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=527e09ea" />
+  <link rel="alternate" type="text/plain" href="https://rigsweep.com/llms.txt" title="llms.txt" />
+  <link rel="alternate" type="application/rss+xml" href="https://rigsweep.com/guides/feed.xml" title="RigSweep guides" />
+  <style>
+    :root { --bg: #0b0e13; --panel: #141922; --border: #262e3f; --text: #e8ebf1; --muted: #a3abbd; --accent: #22c55e; color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.7 "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif; }
+    a { color: var(--accent); }
+    code { font-family: Consolas, ui-monospace, monospace; font-size: .9em; background: var(--panel); border-radius: 5px; padding: 1px 6px; overflow-wrap: anywhere; }
+    .wrap { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+    nav { border-bottom: 1px solid var(--border); }
+    nav .wrap { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 60px; font-size: 14px; flex-wrap: wrap; }
+    nav .logo { font-weight: 700; font-size: 18px; color: var(--text); text-decoration: none; }
+    nav .links { display: flex; gap: 16px; flex-wrap: wrap; }
+    nav .links a { color: var(--muted); text-decoration: none; }
+    main { padding: 32px 16px 24px; }
+    .crumbs { font-size: 14px; color: var(--muted); margin-bottom: 16px; }
+    .crumbs a { color: var(--muted); }
+    h1 { font-size: clamp(30px, 5vw, 42px); line-height: 1.15; margin: 0 0 16px; letter-spacing: -0.015em; }
+    h2 { font-size: 22px; margin: 36px 0 8px; }
+    h3 { font-size: 17px; margin: 24px 0 6px; }
+    p, li { color: var(--muted); }
+    strong { color: var(--text); }
+    pre { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; overflow-x: auto; }
+    pre code { background: none; padding: 0; overflow-wrap: normal; }
+    .tw { overflow-x: auto; margin: 16px 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.5; }
+    th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    thead th { color: var(--text); border-bottom-color: var(--muted); }
+    tbody th { color: var(--text); font-weight: 600; }
+    td { color: var(--muted); }
+    .note { font-size: 14px; }
+    figure { margin: 20px 0; }
+    figure img { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: 8px; }
+    figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+    .date { font-size: 14px; color: var(--muted); margin: -8px 0 16px; }
+    footer { margin-top: 48px; padding: 24px 16px 40px; border-top: 1px solid var(--border); color: var(--muted); font-size: 14px; }
+  </style>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "headline": "EBUSY and EPERM on Windows: find what has the file open",
+      "description": "Why npm, Node, cargo and rd fail with EBUSY, EPERM, \"Access is denied (os error 5)\" or \"being used by another process\" on Windows, how to find the process that holds the file or folder, and what to stop.",
+      "url": "https://rigsweep.com/guides/ebusy-eperm-file-in-use-windows/",
+      "mainEntityOfPage": "https://rigsweep.com/guides/ebusy-eperm-file-in-use-windows/",
+      "inLanguage": "en",
+      "datePublished": "2026-12-11",
+      "dateModified": "2026-12-11",
+      "author": {
+        "@type": "Person",
+        "name": "yobotn",
+        "url": "https://github.com/yobotn"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "@id": "https://rigsweep.com/#org",
+        "name": "RigSweep",
+        "url": "https://rigsweep.com/",
+        "logo": "https://rigsweep.com/icon.png"
+      },
+      "about": {
+        "@type": "SoftwareApplication",
+        "@id": "https://rigsweep.com/#app",
+        "name": "RigSweep",
+        "operatingSystem": "Windows 10, Windows 11",
+        "applicationCategory": "DeveloperApplication"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://rigsweep.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://rigsweep.com/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "EBUSY and EPERM",
+          "item": "https://rigsweep.com/guides/ebusy-eperm-file-in-use-windows/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What does EBUSY: resource busy or locked mean on Windows?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A process has the file open, or has its working folder inside the folder you are deleting, so Windows refuses to delete or rename it. Find that process with Resource Monitor (CPU tab, Associated Handles), stop it, and run the command again."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does Node say EPERM when the file is just in use?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "On Windows a sharing violation can surface as EPERM instead of EBUSY. In Node 24, fs.rmSync reports a locked node_modules as \"EPERM, Permission denied\", while fs.unlinkSync and fs.rm report EBUSY for the same lock. Look for a process holding the file before you change any permissions."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does cargo build fail with Access is denied (os error 5)?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The program you are rebuilding is still running, so cargo can't replace its .exe in target\\debug or target\\release. Stop the program (or the test or dev server running it) and build again."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "I closed everything and still can't delete node_modules. What now?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Check for a terminal or shell whose current folder is inside it, and for dev servers or watchers left running from closed terminals. If nothing holds it, the cause may be Controlled folder access in Windows Security, or a folder owned by an administrator. Signing out or restarting releases every handle."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <nav><div class="wrap"><a class="logo" href="/"><img src="/mark.svg?v=1bbb9ad7" alt="" width="24" height="24" style="vertical-align:-5px;margin-inline-end:8px" />RigSweep</a><div class="links"><a href="/guides/">Guides</a><a href="/compare/">Compare</a><a href="/developers/">API</a><a href="/about/">About</a><a href="https://github.com/yobotn/rigsweep">GitHub</a></div></div></nav>
+  <main class="wrap">
+    <div class="crumbs"><a href="/">Home</a> › <a href="/guides/">Guides</a> › EBUSY and EPERM</div>
+    <h1>EBUSY and EPERM on Windows: find what has the file open</h1>
+    <p class="date"><time datetime="2026-12-11">11 December 2026</time></p>
+    <p><strong>On Windows, a file that a process has open can't be deleted or renamed, and a folder can't be deleted while a process has its working folder inside it.</strong> Node reports this as <code>EBUSY</code> or <code>EPERM</code>, cargo as <code>Access is denied. (os error 5)</code>, and Windows' own tools as "being used by another process". On a dev machine the holder is usually a dev server, a watcher, a terminal sitting in that folder, or the program you are rebuilding. Find it, stop it, and run the command again.</p>
+
+    <h2>1. What the error looks like</h2>
+    <p>The same lock gives different messages depending on the tool. These are from a Windows 11 PC with Node 24 and npm 11, with one file held open by another process, and one folder holding another process's working folder:</p>
+    <div class="tw"><table>
+    <thead><tr><th>Tool</th><th>Message</th></tr></thead>
+    <tbody>
+    <tr><th scope="row">Node <code>fs.unlinkSync</code>, <code>fs.rmdirSync</code>, <code>fs.rm</code></th><td><code>EBUSY: resource busy or locked, unlink '...'</code> (errno -4082)</td></tr>
+    <tr><th scope="row">Node <code>fs.rmSync</code> (used by many clean scripts)</th><td><code>EPERM, Permission denied: \\?\C:\Users\you\app\node_modules</code></td></tr>
+    <tr><th scope="row">npm, removing or replacing a package</th><td><code>npm error code EBUSY</code>, <code>npm error syscall rename</code>, <code>npm error errno -4082</code></td></tr>
+    <tr><th scope="row">Node <code>fs.renameSync</code></th><td><code>EPERM: operation not permitted, rename '...' -&gt; '...'</code> (errno -4048)</td></tr>
+    <tr><th scope="row">cargo, rebuilding a program that is running</th><td><code>error: failed to remove file</code> for <code>target\debug\app.exe</code>, caused by <code>Access is denied. (os error 5)</code></td></tr>
+    <tr><th scope="row"><code>rd /s /q</code>, <code>Remove-Item -Recurse</code></th><td><code>The process cannot access the file because it is being used by another process.</code></td></tr>
+    </tbody>
+    </table></div>
+    <p>So an <code>EPERM</code> is not always about permissions. Look for a process holding the file first.</p>
+
+    <h2>2. The usual holders on a dev machine</h2>
+    <ul>
+    <li><strong>A dev server, test runner or watcher</strong> still running from this project, often from a terminal you already closed. See <a href="/guides/claude-code-leftover-processes-windows/">Claude Code and MCP servers left running on Windows</a>.</li>
+    <li><strong>A terminal or shell whose current folder is inside it.</strong> A process's working folder can't be deleted. <code>cd ..</code> out of it, or close that tab.</li>
+    <li><strong>The program you are rebuilding.</strong> Windows doesn't let cargo, <code>go build</code> or <code>dotnet build</code> replace an <code>.exe</code> that is running.</li>
+    <li><strong>Your editor</strong>, or a language server or extension it started, with files from that folder open.</li>
+    <li><strong>Windows Defender, Windows Search or OneDrive</strong> reading files that were just written. That lock lasts a moment: running the command again usually works.</li>
+    </ul>
+
+    <h2>3. Find the process that holds it</h2>
+    <h3>Resource Monitor (built in)</h3>
+    <ol>
+    <li>Press Win+R, type <code>resmon</code> and press Enter.</li>
+    <li>Open the <strong>CPU</strong> tab and expand <strong>Associated Handles</strong>.</li>
+    <li>Type part of the path in its search box, for example <code>node_modules</code> or the project folder's name.</li>
+    </ol>
+    <p>Each row shows the program and its PID.</p>
+
+    <h3>PowerShell, no download</h3>
+    <p>Windows has an API for exactly this question: the Restart Manager, the same one Explorer's "file in use" dialog and installers use. This script asks it which processes have a file, or the files in a folder, open. It only reads; it ends nothing. Save it as <code>who-has-it.ps1</code>:</p>
+<pre tabindex="0"><code>param([Parameter(Mandatory)][string[]]$Path)
+Add-Type -Namespace RM -Name Api -MemberDefinition @'
+[StructLayout(LayoutKind.Sequential)] public struct UNIQUE_PROCESS { public int Pid; public System.Runtime.InteropServices.ComTypes.FILETIME Start; }
+[StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)] public struct PROCESS_INFO {
+  public UNIQUE_PROCESS Process;
+  [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 256)] public string AppName;
+  [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 64)] public string ServiceName;
+  public int AppType; public uint AppStatus; public uint TSSessionId; [MarshalAs(UnmanagedType.Bool)] public bool Restartable; }
+[DllImport(&quot;rstrtmgr.dll&quot;, CharSet = CharSet.Unicode)] public static extern int RmStartSession(out uint h, int f, System.Text.StringBuilder key);
+[DllImport(&quot;rstrtmgr.dll&quot;, CharSet = CharSet.Unicode)] public static extern int RmRegisterResources(uint h, uint nFiles, string[] files, uint nApps, UNIQUE_PROCESS[] apps, uint nSvc, string[] svcs);
+[DllImport(&quot;rstrtmgr.dll&quot;)] public static extern int RmGetList(uint h, out uint needed, ref uint n, [In, Out] PROCESS_INFO[] info, ref uint reasons);
+[DllImport(&quot;rstrtmgr.dll&quot;)] public static extern int RmEndSession(uint h);
+'@
+$files = foreach ($p in $Path) { $i = Get-Item -LiteralPath $p; if ($i.PSIsContainer) { (Get-ChildItem -LiteralPath $i.FullName -Recurse -File -Force | Select-Object -First 2000).FullName } else { $i.FullName } }
+$h = 0; [void][RM.Api]::RmStartSession([ref]$h, 0, (New-Object Text.StringBuilder 64))
+try {
+  [void][RM.Api]::RmRegisterResources($h, $files.Count, [string[]]$files, 0, $null, 0, $null)
+  $need = 0; $n = 0; $r = 0
+  [void][RM.Api]::RmGetList($h, [ref]$need, [ref]$n, $null, [ref]$r)
+  $info = New-Object RM.Api+PROCESS_INFO[] $need; $n = $need
+  [void][RM.Api]::RmGetList($h, [ref]$need, [ref]$n, $info, [ref]$r)
+  $info | Select-Object -First $n | ForEach-Object { [pscustomobject]@{ PID = $_.Process.Pid; Name = $_.AppName; Service = $_.ServiceName } }
+} finally { [void][RM.Api]::RmEndSession($h) }</code></pre>
+    <p>Then:</p>
+<pre tabindex="0"><code>powershell -ExecutionPolicy Bypass -File .\who-has-it.ps1 C:\Users\you\app\node_modules</code></pre>
+    <p>For a folder it checks the first 2000 files. No output means no program has those files open. It doesn't see a process whose working folder is inside the folder, because the Restart Manager only tracks files. For that case, look for dev servers and shells started in the project:</p>
+<pre tabindex="0"><code>Get-CimInstance Win32_Process | Where-Object CommandLine -like '*\app\*' | Select-Object ProcessId, Name, CommandLine</code></pre>
+    <p>Replace <code>\app\</code> with your project folder's name. A shell started in the folder often doesn't name it on its command line, so check your open terminals too.</p>
+
+    <h3>Sysinternals Handle</h3>
+    <p>Microsoft's <a href="https://learn.microsoft.com/sysinternals/downloads/handle">Handle</a> tool lists every open handle whose name contains a string, folders included, not only the files the Restart Manager tracks. Run it from an administrator terminal:</p>
+<pre tabindex="0"><code>handle64 -accepteula C:\Users\you\app\node_modules</code></pre>
+    <p>Process Explorer has the same search under <strong>Find</strong> → <strong>Find Handle or DLL</strong>.</p>
+
+    <h2>4. Release it</h2>
+    <ul>
+    <li><strong>Stop the dev server or watcher</strong> with Ctrl+C in its terminal. If the terminal is gone, check the process first, then end it with its children: <code>taskkill /PID 12345 /T /F</code>.</li>
+    <li><strong>Leave the folder</strong> in every terminal: <code>cd ..</code>.</li>
+    <li><strong>Stop the program before rebuilding it.</strong> For cargo, that includes a <code>cargo run</code> or <code>cargo watch</code> in another terminal.</li>
+    <li><strong>Close the folder in your editor</strong>, or reload the window, if the editor is the holder.</li>
+    <li><strong>For short locks from scanners, retry.</strong> In a Node script, <code>await fs.promises.rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 })</code> retries while the file is busy. On Node 24 the synchronous <code>fs.rmSync</code> with the same options failed at once with <code>EPERM</code> in our test, while <code>fs.promises.rm</code> waited and finished 2 seconds later, when the lock was released.</li>
+    <li><strong>As a last resort, sign out or restart.</strong> That closes every handle.</li>
+    </ul>
+    <p>Avoid "unlocker" tools that close another program's handles behind its back. The program keeps running as if the file were still open, and what it writes next can end up corrupt.</p>
+
+    <h2>5. When no process holds it</h2>
+    <ul>
+    <li><strong>Controlled folder access</strong> (Windows Security → Virus &amp; threat protection → Ransomware protection) blocks unknown programs from changing files in Documents, Desktop and other protected folders. The error is <code>EPERM</code>. Allow the tool there, or keep projects outside protected folders.</li>
+    <li><strong>A folder created by an administrator</strong>, for example by an install run from an elevated terminal, can be read but not changed from a normal one. Check its owner in Properties → Security → Advanced.</li>
+    </ul>
+
+    <h2>How RigSweep helps</h2>
+    <p><a href="/">RigSweep</a> has the same check built in. On This PC → Network, <strong>Who is using it?</strong> takes a file or folder and lists the processes that have it open, through the Restart Manager. For a folder it also lists processes whose working folder is inside it, which the Restart Manager alone misses. It only reads: nothing is ended from there. The Dev Cleanup tab lists dev servers, watchers and agent CLIs left running, with their project folders, and ends them only after you confirm. Dev Disk skips a build folder while a running process works in it.</p>
+    <figure><img src="/screenshots/network.png" alt="RigSweep Network tab: Who is using it? takes a port or a file or folder path and lists the processes that hold it" width="1240" height="820" loading="lazy" /><figcaption>This PC → Network: type a port, file or folder and see which process holds it.</figcaption></figure>
+    <p>See also: <a href="/guides/delete-node-modules-and-dev-caches-windows/">Delete node_modules, build output and package caches on Windows</a> and <a href="/guides/port-already-in-use-windows/">Port 3000 is already in use on Windows</a>. <a href="https://github.com/yobotn/rigsweep/releases/latest">Download RigSweep</a> (free, MIT).</p>
+    <h2 id="faq">FAQ</h2>
+    <h3>What does EBUSY: resource busy or locked mean on Windows?</h3>
+    <p>A process has the file open, or has its working folder inside the folder you are deleting, so Windows refuses to delete or rename it. Find that process with Resource Monitor (CPU tab, Associated Handles), stop it, and run the command again.</p>
+    <h3>Why does Node say EPERM when the file is just in use?</h3>
+    <p>On Windows a sharing violation can surface as EPERM instead of EBUSY. In Node 24, fs.rmSync reports a locked node_modules as &quot;EPERM, Permission denied&quot;, while fs.unlinkSync and fs.rm report EBUSY for the same lock. Look for a process holding the file before you change any permissions.</p>
+    <h3>Why does cargo build fail with Access is denied (os error 5)?</h3>
+    <p>The program you are rebuilding is still running, so cargo can't replace its .exe in target\debug or target\release. Stop the program (or the test or dev server running it) and build again.</p>
+    <h3>I closed everything and still can't delete node_modules. What now?</h3>
+    <p>Check for a terminal or shell whose current folder is inside it, and for dev servers or watchers left running from closed terminals. If nothing holds it, the cause may be Controlled folder access in Windows Security, or a folder owned by an administrator. Signing out or restarting releases every handle.</p>
+  </main>
+  <footer class="wrap">RigSweep · free forever under the <a href="https://github.com/yobotn/rigsweep/blob/main/LICENSE">MIT license</a> · <a href="/">Home</a> · <a href="/guides/">Guides</a> · <a href="/compare/">Compare</a> · <a href="/developers/">API</a> · <a href="/llms.txt">llms.txt</a></footer>
+</body>
+</html>

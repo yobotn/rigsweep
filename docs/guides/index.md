@@ -9,6 +9,7 @@
 - [Delete node_modules, build output and package caches](https://rigsweep.com/guides/delete-node-modules-and-dev-caches-windows/): what is safe to delete, each tool's own clean command, and the caveats.
 - [Claude Code chat history on Windows](https://rigsweep.com/guides/claude-code-chat-history-windows/): where chats, memory and file history are stored, how the 30-day cleanup works, and how to clean or move one project's chats.
 - [Your phone can't reach your dev server on Windows](https://rigsweep.com/guides/phone-cant-reach-dev-server-windows/): the address to type, servers that listen on localhost only, Windows Firewall and Public networks, Next.js and Django settings, WSL 2, and how to close it again.
+- [EBUSY and EPERM on Windows](https://rigsweep.com/guides/ebusy-eperm-file-in-use-windows/): what the "file in use" errors from npm, Node, cargo and rd look like, how to find the process that holds a file or folder, and what to stop.
 
 New guides by RSS: [rigsweep.com/guides/feed.xml](https://rigsweep.com/guides/feed.xml).
 

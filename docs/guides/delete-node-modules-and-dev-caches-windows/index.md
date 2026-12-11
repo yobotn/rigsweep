@@ -61,7 +61,7 @@ cmd /c rd /s /q node_modules
 - Maven artifacts built with `mvn install` are never deleted.
 - Nothing is deleted until you confirm, and every folder is checked again right before deletion. A long cleanup can be paused, resumed or stopped.
 
-Prefer a terminal tool for `node_modules` only? See [RigSweep vs npkill](https://rigsweep.com/compare/npkill/). [Download RigSweep](https://github.com/yobotn/rigsweep/releases/latest) (Windows 10 and 11, MIT).
+Prefer a terminal tool for `node_modules` only? See [RigSweep vs npkill](https://rigsweep.com/compare/npkill/). Delete fails with `EBUSY` or `EPERM`? See [EBUSY and EPERM on Windows](https://rigsweep.com/guides/ebusy-eperm-file-in-use-windows/). [Download RigSweep](https://github.com/yobotn/rigsweep/releases/latest) (Windows 10 and 11, MIT).
 
 ## FAQ
 
