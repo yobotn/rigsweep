@@ -31,7 +31,7 @@ fn site() -> std::path::PathBuf {
 
 fn app(site_dir: Option<std::path::PathBuf>, rate_max: u32) -> axum::Router {
     let pool = sqlx::postgres::PgPoolOptions::new().acquire_timeout(Duration::from_millis(300)).connect_lazy("postgres://x:x@127.0.0.1:1/x").unwrap();
-    router(pool, Config { admin_user: "admin".into(), admin_password: String::new(), geo: Geo::none(), rate_max, site_dir })
+    router(pool, Config { admin_user: "admin".into(), admin_password: String::new(), geo: Geo::none(), rate_max, site_dir, devto: None })
 }
 
 struct Res {

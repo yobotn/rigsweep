@@ -150,6 +150,8 @@ pub struct Config {
     pub rate_max: u32,
     /// the static site (rigsweep.com, the repo's docs/ folder); None = API only
     pub site_dir: Option<std::path::PathBuf>,
+    /// dev.to cross-posting of the guides (needs site_dir); None = off
+    pub devto: Option<crate::devto::DevTo>,
 }
 
 #[derive(Clone)]
@@ -183,6 +185,9 @@ pub fn router(pool: PgPool, cfg: Config) -> Router {
         .route("/admin", get(admin_page))
         .route("/admin/api/summary", get(admin_summary))
         .route("/admin/api/export/{table}", get(admin_export))
+        .route("/admin/api/devto", get(devto_status))
+        .route("/admin/api/devto/sync", post(devto_sync))
+        .route("/admin/api/devto/{slug}/{action}", post(devto_push))
         .route("/healthz", get(|| async { "ok" }))
         .layer(DefaultBodyLimit::max(32 * 1024))
         .with_state(st);
@@ -527,5 +532,78 @@ async fn admin_export(State(st): State<AppState>, headers: HeaderMap, Path(table
             res
         }
         Err(e) => fail(e),
+    }
+}
+
+/// The dev.to client and the site folder, or the 404 when cross-posting is off.
+fn devto_on(st: &AppState) -> Result<(&crate::devto::DevTo, &std::path::Path), Response> {
+    match (&st.0.cfg.devto, &st.0.cfg.site_dir) {
+        (Some(dt), Some(dir)) => Ok((dt, dir.as_path())),
+        _ => Err(problem(StatusCode::NOT_FOUND, "devto_off", "dev.to cross-posting is off.", "Set DEVTO_API_KEY and SITE_DIR on the server.")),
+    }
+}
+
+/// Admin actions that change something need this header. Browsers resend Basic credentials on
+/// cross-site form posts; a custom header can't be sent cross-site without a CORS preflight,
+/// which this server never allows for /admin.
+fn admin_write_ok(st: &AppState, headers: &HeaderMap) -> Result<(), Response> {
+    admin_ok(st, headers)?;
+    if headers.get("x-rigsweep-admin").and_then(|v| v.to_str().ok()) != Some("1") {
+        return Err(problem(StatusCode::FORBIDDEN, "missing_header", "This action needs the X-RigSweep-Admin: 1 header.", "Use the buttons on the admin page."));
+    }
+    Ok(())
+}
+
+fn devto_failed(e: anyhow::Error) -> Response {
+    tracing::error!("dev.to: {e}");
+    problem(StatusCode::BAD_GATEWAY, "devto_failed", &e.to_string(), "Check the API key and dev.to's status, then try again.")
+}
+
+async fn devto_status(State(st): State<AppState>, headers: HeaderMap) -> Response {
+    if let Err(r) = admin_ok(&st, &headers) {
+        return r;
+    }
+    let (dt, dir) = match devto_on(&st) {
+        Ok(v) => v,
+        Err(r) => return r,
+    };
+    match crate::devto::status(&st.0.pool, dt, dir).await {
+        Ok(v) => private(Json(v)),
+        Err(e) => fail(e),
+    }
+}
+
+async fn devto_sync(State(st): State<AppState>, headers: HeaderMap) -> Response {
+    if let Err(r) = admin_write_ok(&st, &headers) {
+        return r;
+    }
+    let (dt, dir) = match devto_on(&st) {
+        Ok(v) => v,
+        Err(r) => return r,
+    };
+    match crate::devto::sync(&st.0.pool, dt, dir).await {
+        Ok(s) => private(Json(s)),
+        Err(e) => devto_failed(e),
+    }
+}
+
+/// POST /admin/api/devto/{slug}/publish or /update
+async fn devto_push(State(st): State<AppState>, headers: HeaderMap, Path((slug, action)): Path<(String, String)>) -> Response {
+    if let Err(r) = admin_write_ok(&st, &headers) {
+        return r;
+    }
+    let (dt, dir) = match devto_on(&st) {
+        Ok(v) => v,
+        Err(r) => return r,
+    };
+    let publish = match action.as_str() {
+        "publish" => true,
+        "update" => false,
+        _ => return StatusCode::NOT_FOUND.into_response(),
+    };
+    match crate::devto::push(&st.0.pool, dt, dir, &slug, publish).await {
+        Ok(v) => private(Json(v)),
+        Err(None) => problem(StatusCode::NOT_FOUND, "no_such_post", "There is no guide with that slug, or it has no dev.to post yet.", "Run a sync first."),
+        Err(Some(e)) => devto_failed(e),
     }
 }

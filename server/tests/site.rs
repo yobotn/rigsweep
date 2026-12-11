@@ -15,7 +15,7 @@ fn app() -> axum::Router {
     std::fs::write(dir.join("about/index.html"), "about").unwrap();
     std::fs::write(dir.join("404.html"), "missing").unwrap();
     let pool = sqlx::postgres::PgPoolOptions::new().connect_lazy("postgres://x:x@127.0.0.1:1/x").unwrap();
-    router(pool, Config { admin_user: "admin".into(), admin_password: String::new(), geo: Geo::none(), rate_max: 5, site_dir: Some(dir) })
+    router(pool, Config { admin_user: "admin".into(), admin_password: String::new(), geo: Geo::none(), rate_max: 5, site_dir: Some(dir), devto: None })
 }
 
 async fn get(app: &axum::Router, host: &str, path: &str) -> (StatusCode, String, Option<String>) {

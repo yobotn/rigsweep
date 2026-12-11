@@ -59,6 +59,11 @@ button.link { background: none; border: 0; color: var(--accent); cursor: pointer
 .exports a { display: block; background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; color: var(--text); text-decoration: none; }
 .exports a:hover { border-color: var(--accent); }
 .err { color: var(--down); }
+.btn { background: var(--panel2); border: 1px solid var(--border); color: var(--text); border-radius: 6px; padding: 4px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+.btn:hover:not(:disabled) { border-color: var(--accent); } .btn:disabled { opacity: .5; cursor: default; } .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.btn.go { border-color: var(--up); }
+.pill { font-size: 12px; padding: 1px 8px; border-radius: 10px; background: var(--panel2); color: var(--muted); }
+.pill.pub { color: var(--up); } .pill.chg { color: #f1b44c; }
 </style>
 </head>
 <body>
@@ -79,6 +84,7 @@ button.link { background: none; border: 0; color: var(--accent); cursor: pointer
     <button role="tab" data-tab="discovered">Discovered</button>
     <button role="tab" data-tab="ext">Extension</button>
     <button role="tab" data-tab="export">Export</button>
+    <button role="tab" data-tab="devto">dev.to</button>
   </div>
 
   <section data-panel="overview">
@@ -134,6 +140,18 @@ button.link { background: none; border: 0; color: var(--accent); cursor: pointer
     <div class="cols2">
       <div class="card"><h2>Browsers</h2><table id="ext_browsers"></table></div>
       <div class="card"><h2>Tabs open <span class="sub">latest report per install</span></h2><table id="ext_tabs"></table></div>
+    </div>
+  </section>
+
+  <section data-panel="devto" hidden>
+    <div class="card">
+      <div class="chart-head">
+        <h2 style="margin:0">Guides on dev.to</h2>
+        <button class="btn" id="devto_sync">Sync now</button>
+      </div>
+      <p class="sub" style="margin-top:0">Every guide on the site becomes a dev.to draft by itself, and a changed guide updates its draft (checked every 15 minutes). Nothing goes public until you click Publish. A published post changes only when you click Update.</p>
+      <div class="sub" id="devto_note" role="status"></div>
+      <table id="devto"></table>
     </div>
   </section>
 
@@ -286,6 +304,51 @@ const EXPORTS = [["events", "One row per thing cleaned"], ["seen", "Vendor softw
   ["ext_installs", "Latest state of each extension install"], ["optouts", "Opt-outs per day"]];
 $("#exports").innerHTML = EXPORTS.map(([t, d]) => `<a href="admin/api/export/${t}.csv" download><b>${esc(t)}.csv</b><div class="sub">${esc(d)}</div></a>`).join("");
 
+// ---------- dev.to ----------
+async function devtoLoad(note) {
+  let d;
+  try {
+    const r = await fetch("admin/api/devto", { credentials: "same-origin" });
+    d = await r.json();
+    if (!r.ok) throw new Error(d.detail || `HTTP ${r.status}`);
+  } catch (e) { $("#devto_note").innerHTML = `<span class="err">${esc(e.message)}</span>`; $("#devto").innerHTML = ""; return; }
+  const last = d.last_sync ? `Last sync ${new Date(d.last_sync).toLocaleString("en")}: ${d.last_result}` : "No sync yet since the server started.";
+  $("#devto_note").innerHTML = note ? esc(note) : esc(last);
+  if (!d.guides.length) { $("#devto").innerHTML = `<tr><td class="empty">No guides in the site folder</td></tr>`; return; }
+  $("#devto").innerHTML = `<tr><th>Guide</th><th>Tags</th><th>dev.to</th><th></th></tr>` + d.guides.map((g) => {
+    const state = g.id == null ? `<span class="pill">Not on dev.to yet</span>`
+      : g.published ? `<span class="pill pub">Published</span>${g.changed ? ` <span class="pill chg">Guide changed</span>` : ""}`
+      : `<span class="pill">Draft</span>`;
+    const link = g.url ? ` <a href="${esc(g.url)}" target="_blank" rel="noopener">${g.published ? "View" : "Preview"}</a> · <a href="${esc(g.url)}/edit" target="_blank" rel="noopener">Edit</a>` : "";
+    const act = g.id == null ? "" : !g.published ? `<button class="btn go" data-slug="${esc(g.slug)}" data-act="publish">Publish</button>`
+      : g.changed ? `<button class="btn" data-slug="${esc(g.slug)}" data-act="update">Update</button>` : "";
+    return `<tr><td><a href="${esc(g.page)}" target="_blank" rel="noopener">${esc(g.title)}</a></td><td class="sub">${esc(g.tags.join(", ") || "none")}</td><td>${state}${link}</td><td class="n">${act}</td></tr>`;
+  }).join("");
+}
+async function devtoPost(path, btn) {
+  btn.disabled = true;
+  try {
+    const r = await fetch(path, { method: "POST", credentials: "same-origin", headers: { "X-RigSweep-Admin": "1" } });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.detail || `HTTP ${r.status}`);
+    return d;
+  } catch (e) { $("#devto_note").innerHTML = `<span class="err">${esc(e.message)}</span>`; return null; }
+  finally { btn.disabled = false; }
+}
+$("#devto_sync").onclick = async (e) => {
+  const d = await devtoPost("admin/api/devto/sync", e.currentTarget);
+  if (d) devtoLoad(`Synced: ${d.created.length} new drafts, ${d.updated.length} drafts updated, ${d.adopted.length} existing posts matched.`);
+};
+$("#devto").onclick = async (e) => {
+  const b = e.target.closest("button[data-act]");
+  if (!b) return;
+  const title = b.closest("tr").querySelector("td a").textContent;
+  const q = b.dataset.act === "publish" ? `Publish "${title}" on dev.to? Anyone can read it after this.` : `Send the current guide to the published dev.to post "${title}"?`;
+  if (!confirm(q)) return;
+  const d = await devtoPost(`admin/api/devto/${encodeURIComponent(b.dataset.slug)}/${b.dataset.act}`, b);
+  if (d) devtoLoad(b.dataset.act === "publish" ? `Published: ${d.url}` : `Updated: ${d.url}`);
+};
+
 // ---------- tabs, range, loading ----------
 function showTab(name) {
   if (!$(`[data-panel="${name}"]`)) name = "overview";
@@ -293,6 +356,7 @@ function showTab(name) {
   $$(".tabs button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
   $$("[data-panel]").forEach((p) => { p.hidden = p.dataset.panel !== name; });
   if (name === "overview" && data) renderChart();
+  if (name === "devto") devtoLoad();
 }
 $$(".tabs button").forEach((b) => b.onclick = () => showTab(b.dataset.tab));
 $$("#range button").forEach((b) => b.onclick = () => { days = b.dataset.days; store.set("days", days); load(); });

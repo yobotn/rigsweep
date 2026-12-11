@@ -50,6 +50,7 @@ flowchart TB
   edge --> srv
   srv --> files
   srv --> pg
+  srv -- "guides as drafts, publish on the owner's click (ADR 0007)" --> devto["dev.to (Forem API)"]
   gha -- "push to main: test, build, rsync, pm2 reload" --> vps
   gha -- "tag v*: installer, .sig, SBOM, provenance" --> rel["GitHub Releases"]
   core -- "update check" --> rel

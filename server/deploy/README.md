@@ -54,11 +54,16 @@ copied over SSH without being printed:
 ```sh
 bash ~/.yobotn/server/push-secret.sh rigsweep-stats apps   # ./rigsweep-stats.env -> /etc/yobotn/rigsweep-stats.env (root:apps 640)
 bash ~/.yobotn/server/push-secret.sh cloudflared           # ./cloudflared.env   -> /etc/yobotn/cloudflared.env (root 600)
+bash ~/.yobotn/server/push-secret.sh devto apps            # ./devto.env         -> /etc/yobotn/devto.env (root:apps 640)
 pm2 startOrReload /opt/rigsweep/ecosystem.config.js --update-env   # on the server, so the app picks up the change
 ```
 
 `rigsweep-stats.env` (see `rigsweep-stats.env.example`): `DATABASE_URL`, `ADMIN_USER`, `ADMIN_PASSWORD`,
 `TRUST_CF_COUNTRY=1`, `RATE_MAX`, `RUST_LOG`. `BIND` and `SITE_DIR` are set in `ecosystem.config.js`.
+
+`devto.env` holds only `DEVTO_API_KEY` (dev.to → Settings → Extensions → DEV Community API Keys). It's optional:
+without it, dev.to cross-posting is off. With it, every guide in `site/guides/` becomes a dev.to **draft** (checked
+a minute after start, then every 15 minutes) and the admin dashboard's dev.to tab publishes it. See ADR 0007.
 
 ## Database (DigitalOcean managed Postgres)
 
@@ -168,6 +173,9 @@ the tunnel in the Cloudflare dashboard. The site keeps serving while the databas
   `pm2 startOrReload` (see Secrets).
 - *Deploy SSH key*: make a new key pair, put the `.pub` in `/home/apps/.ssh/authorized_keys`, replace the
   `DEPLOY_SSH_KEY` secret in GitHub, then remove the old line from `authorized_keys`.
+- *dev.to API key*: revoke it on dev.to (Settings → Extensions), make a new one, put it in `devto.env`, run
+  `push-secret.sh devto apps` and `pm2 startOrReload`. To turn cross-posting off, delete `/etc/yobotn/devto.env`
+  and reload.
 - *Tunnel token*: rotate it in Cloudflare Zero Trust, then `push-secret.sh cloudflared` and
   `sudo systemctl restart cloudflared`.
 - *Updater signing key*: can't be swapped in place (its public key is compiled into the app). Ship a release

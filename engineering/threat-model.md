@@ -1,7 +1,7 @@
 # Threat model (STRIDE-lite)
 
 Scope: the RigSweep app and installer, its update path, the CLI / MCP mode, the Chrome extension, the stats API
-(`stats.rigsweep.com`) and the website. Reviewed 2026-12-01; update it with any change to these boundaries.
+(`stats.rigsweep.com`) and the website. Reviewed 2026-12-11; update it with any change to these boundaries.
 
 ## Assets
 
@@ -30,7 +30,8 @@ Scope: the RigSweep app and installer, its update path, the CLI / MCP mode, the 
 | CLI / MCP (stdin, agent-controlled) | **Elevation / tampering**: an agent or prompt injection asks for destructive work | Headless mode isn't meant to run elevated (started from an admin shell it still can, so `--free-port` refuses then); `--disk-clean` needs `--safe` and only empties caches that rebuild themselves; `--dry-run`; no process ending, tweaks or firewall changes from the CLI |
 | App → stats API | **Information disclosure**: the report revealing paths, names or projects | Only counters and keyword-gated vendor names (ADR 0002); the client IP is used in memory only, for the rate limit and a country lookup, never stored (server/src/web.rs); regional consent default, visible notice, off switch |
 | Internet → stats API | **DoS / tampering**: floods or fake reports inflating the public counters | Cloudflare in front (tunnel, no open ports besides SSH); rate limit per IP (`RATE_MAX`, default 30 per 10 minutes); every report is validated with plausibility bounds (server/src/model.rs) and rejected with problem+json errors |
-| Internet → admin dashboard | **Spoofing**: guessed or leaked admin password | Basic auth over HTTPS only; secret in `/etc/yobotn/rigsweep-stats.env` (640); rotate per the runbook |
+| Internet → admin dashboard | **Spoofing**: guessed or leaked admin password; **CSRF**: another site makes the owner's browser, which resends Basic credentials, post to an admin action | Basic auth over HTTPS only; secret in `/etc/yobotn/rigsweep-stats.env` (640); rotate per the runbook. Every admin action that changes something (the dev.to Sync, Publish and Update) also needs an `X-RigSweep-Admin: 1` header, which a cross-site page can't send without a CORS preflight that `/admin` never allows |
+| Stats server → dev.to (the owner's API key, ADR 0007) | **Spoofing / information disclosure**: a leaked key, or a leaked admin password, used to post as yobotn; a bug that floods the account | The key is in its own file, `/etc/yobotn/devto.env` (root:apps 640), never logged, sent only to `DEVTO_API` over HTTPS; without the file the feature is off. What is sent is built only from the deployed site files (`guides/<slug>/index.md` + `index.html`, from git through the deploy); no endpoint takes text, only a guide slug. The sync only creates and updates **drafts**, at most 3 new ones per run; posts already on dev.to are matched and adopted, never duplicated, and a published post only changes on the owner's click. Worst case with a leaked admin password: a real guide goes public early or a published post gets the current guide text. Revoking the key on dev.to stops everything |
 | Chrome extension ← web pages | **Information disclosure**: tab URLs leaving the browser | Permissions: tabs, storage, alarms only; no host permissions; stats send counts, never URLs (`scripts/test-extension-stats.js` asserts it) |
 | Server host | **Elevation**: SSH or service compromise | Key-only SSH, no root login, ufw allows 22 only, fail2ban, unattended upgrades; the app runs as `apps` under pm2 |
 

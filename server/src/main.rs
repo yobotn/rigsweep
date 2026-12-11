@@ -7,6 +7,10 @@
 //!   GEOIP_DB         path to a country .mmdb (DB-IP Lite or GeoLite2); optional
 //!   TRUST_CF_COUNTRY 1 when Cloudflare is in front, to use its CF-IPCountry header
 //!   RATE_MAX         reports per IP per 10 minutes (default 30)
+//!   DEVTO_API_KEY    dev.to API key: guides become dev.to drafts, published from the dashboard (from
+//!                    /etc/yobotn/devto.env); empty = off. Needs SITE_DIR.
+//!   DEVTO_API        https://dev.to/api (default)
+//!   SITE_URL         https://rigsweep.com (default): the guides' canonical address
 
 use std::net::SocketAddr;
 use std::time::Duration;
@@ -42,16 +46,39 @@ async fn main() -> anyhow::Result<()> {
         }
     });
     let site_dir = std::env::var("SITE_DIR").ok().filter(|s| !s.is_empty()).map(std::path::PathBuf::from);
+    let devto_key = env("DEVTO_API_KEY", "");
+    let devto = match (&site_dir, devto_key.trim()) {
+        (Some(_), key) if !key.is_empty() => Some(rigsweep_stats::DevTo::new(&env("DEVTO_API", "https://dev.to/api"), key, &env("SITE_URL", "https://rigsweep.com"))?),
+        _ => None,
+    };
+    if let (Some(dt), Some(dir)) = (devto.clone(), site_dir.clone()) {
+        // a minute after start (the database is ready by then), then every 15 minutes: deploys
+        // replace the site folder without restarting the server
+        let pool = pool.clone();
+        tokio::spawn(async move {
+            tokio::time::sleep(Duration::from_secs(60)).await;
+            loop {
+                match rigsweep_stats::devto::sync(&pool, &dt, &dir).await {
+                    Ok(s) if s == Default::default() => {}
+                    Ok(s) => tracing::info!(created = ?s.created, updated = ?s.updated, adopted = ?s.adopted, "dev.to sync"),
+                    Err(e) => tracing::error!("dev.to sync failed: {e}"),
+                }
+                tokio::time::sleep(Duration::from_secs(900)).await;
+            }
+        });
+    }
     let cfg = rigsweep_stats::Config {
         admin_user: env("ADMIN_USER", "admin"),
         admin_password: env("ADMIN_PASSWORD", ""),
         geo: rigsweep_stats::Geo::new(std::env::var("GEOIP_DB").ok().as_deref(), env("TRUST_CF_COUNTRY", "0") == "1")?,
         rate_max: env("RATE_MAX", "30").parse().unwrap_or(30),
         site_dir,
+        devto,
     };
     if cfg.admin_password.is_empty() {
         tracing::warn!("ADMIN_PASSWORD is empty: the admin dashboard is off");
     }
+    tracing::info!("dev.to cross-posting {}", if cfg.devto.is_some() { "on" } else { "off" });
     let bind: SocketAddr = env("BIND", "127.0.0.1:2000").parse()?;
     let app = rigsweep_stats::router(pool, cfg);
     let listener = tokio::net::TcpListener::bind(bind).await?;
