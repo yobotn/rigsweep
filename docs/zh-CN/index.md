@@ -38,7 +38,7 @@ RigSweep 用户迄今释放的资源
 
 ### 给 AI 智能体用
 
-rigsweep --disk-report --json 和 --disk-clean --safe --dry-run 无需管理员权限，rigsweep --mcp 是一个 MCP 服务器：Claude Code、Cursor 或 Codex 可以查看可用空间、看是什么占了它，并清空会自动重建的缓存。
+rigsweep --disk-report --json 和 --disk-clean --safe --dry-run 无需管理员权限，rigsweep --mcp 是一个 MCP 服务器：Claude Code、Cursor 或 Codex 可以查看可用空间、看是什么占了它，并清空会自动重建的缓存。rigsweep 和 free-port 两个技能会告诉 Claude Code 何时使用它，并在启动服务器前先获取一个空闲端口。
 
 ### 硬件
 

@@ -38,7 +38,7 @@
 
 ### لوكلاء الذكاء الاصطناعي
 
-يعمل rigsweep --disk-report --json و‎--disk-clean --safe --dry-run دون صلاحيات المسؤول، وrigsweep --mcp خادم MCP: يمكن لـ Claude Code أو Cursor أو Codex معرفة المساحة المتاحة وما يشغلها وإفراغ الذاكرات التي تُعاد بناؤها وحدها.
+يعمل rigsweep --disk-report --json و‎--disk-clean --safe --dry-run دون صلاحيات المسؤول، وrigsweep --mcp خادم MCP: يمكن لـ Claude Code أو Cursor أو Codex معرفة المساحة المتاحة وما يشغلها وإفراغ الذاكرات التي تُعاد بناؤها وحدها. وتخبر مهارتان، rigsweep وfree-port، ‏Claude Code متى يستخدمه، وأن يأخذ منفذًا متاحًا قبل تشغيل أي خادم.
 
 ### الأجهزة
 

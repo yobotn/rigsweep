@@ -38,7 +38,7 @@ Supprime node_modules, .next, target et .venv dans les projets que vous ne touch
 
 ### Pour les agents IA
 
-rigsweep --disk-report --json et --disk-clean --safe --dry-run fonctionnent sans droits administrateur, et rigsweep --mcp est un serveur MCP : Claude Code, Cursor ou Codex peuvent vérifier l'espace libre, voir ce qui l'occupe et vider les caches qui se reconstruisent seuls.
+rigsweep --disk-report --json et --disk-clean --safe --dry-run fonctionnent sans droits administrateur, et rigsweep --mcp est un serveur MCP : Claude Code, Cursor ou Codex peuvent vérifier l'espace libre, voir ce qui l'occupe et vider les caches qui se reconstruisent seuls. Deux skills, rigsweep et free-port, indiquent à Claude Code quand l'utiliser et lui font prendre un port libre avant de lancer un serveur.
 
 ### Matériel
 

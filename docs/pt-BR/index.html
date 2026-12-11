@@ -389,7 +389,7 @@
       <div class="grid feats">
         <div class="card"><div class="ic">🧹</div><h3 data-t="f1.h">Limpeza dev</h3><p data-t="f1.p">Servidores de dev, daemons de build e CLIs de agentes órfãos e ociosos em Node, Python, Java, .NET e outros, cada um com sua árvore de processos, projeto, RAM e portas.</p></div>
         <div class="card"><div class="ic">💾</div><h3 data-t="f10.h">Disco dev</h3><p data-t="f10.p">Apaga node_modules, .next, target e .venv de projetos que você não mexe mais, limpa caches de pacotes, de shaders de GPU e de ferramentas de IA, remove os worktrees do git que os agentes deixaram, manda para a Lixeira as conversas do Claude Code de projetos apagados, tira as sobras do Windows (temporários antigos, downloads de atualização, despejos de falha) e encolhe os discos virtuais do Docker e do WSL. Antes de clicar você vê quanto espaço livre vai ter, e dá para esvaziar toda semana os caches que se refazem sozinhos.</p></div>
-        <div class="card"><div class="ic">🤖</div><h3 data-t="f16.h">Para agentes de IA</h3><p data-t="f16.p">rigsweep --disk-report --json e --disk-clean --safe --dry-run funcionam sem direitos de administrador, e rigsweep --mcp é um servidor MCP: Claude Code, Cursor ou Codex podem ver o espaço livre, o que o ocupa e esvaziar os caches que se refazem sozinhos.</p></div>
+        <div class="card"><div class="ic">🤖</div><h3 data-t="f16.h">Para agentes de IA</h3><p data-t="f16.p">rigsweep --disk-report --json e --disk-clean --safe --dry-run funcionam sem direitos de administrador, e rigsweep --mcp é um servidor MCP: Claude Code, Cursor ou Codex podem ver o espaço livre, o que o ocupa e esvaziar os caches que se refazem sozinhos. Duas skills, rigsweep e free-port, dizem ao Claude Code quando usá-lo e para pegar uma porta livre antes de iniciar um servidor.</p></div>
         <div class="card"><div class="ic">🖥️</div><h3 data-t="f11.h">Hardware</h3><p data-t="f11.p">Saúde dos discos, um teste de velocidade e os detalhes de CPU, GPU, RAM e bateria em uma única aba, em vez de quatro ferramentas. Sem instalar drivers.</p></div>
         <div class="card"><div class="ic">🎮</div><h3 data-t="f12.h">GPU e IA</h3><p data-t="f12.p">O que cada app faz na placa de vídeo e na NPU, pelos mesmos contadores do Gerenciador de Tarefas, além dos runtimes de IA em execução (Ollama, LM Studio, llama.cpp, ComfyUI, PyTorch), os modelos carregados e a memória de vídeo que ocupam.</p></div>
         <div class="card"><div class="ic">📡</div><h3 data-t="f13.h">Rede</h3><p data-t="f13.p">Tráfego por adaptador, qual app mantém cada conexão ou porta em escuta, e uma busca que mostra quem está usando a porta 3000 ou um arquivo ou pasta bloqueados.</p></div>
@@ -496,17 +496,17 @@
   </main>
 
   <script src="/icons.js?v=ec138590" defer></script>
-  <script src="/locales/en.js?v=20f3d1e6"></script>
-  <script src="/locales/de.js?v=f9b9f5bb"></script>
-  <script src="/locales/es.js?v=6ff51001"></script>
-  <script src="/locales/fr.js?v=063ac836"></script>
-  <script src="/locales/it.js?v=18747ddc"></script>
-  <script src="/locales/pt-BR.js?v=5c09fea4"></script>
-  <script src="/locales/ru.js?v=9d422f09"></script>
-  <script src="/locales/ja.js?v=31aaa06c"></script>
-  <script src="/locales/ko.js?v=50934ff6"></script>
-  <script src="/locales/zh-CN.js?v=26fecd8f"></script>
-  <script src="/locales/ar.js?v=6b170549"></script>
+  <script src="/locales/en.js?v=8c327bcb"></script>
+  <script src="/locales/de.js?v=58bbaee8"></script>
+  <script src="/locales/es.js?v=418b1ba1"></script>
+  <script src="/locales/fr.js?v=83e30793"></script>
+  <script src="/locales/it.js?v=a871b830"></script>
+  <script src="/locales/pt-BR.js?v=22b31b6d"></script>
+  <script src="/locales/ru.js?v=edbe79bd"></script>
+  <script src="/locales/ja.js?v=374d0cd3"></script>
+  <script src="/locales/ko.js?v=d7c81e3c"></script>
+  <script src="/locales/zh-CN.js?v=5509bfa7"></script>
+  <script src="/locales/ar.js?v=4c122b44"></script>
   <script>
     const LANGS = { "en": "English", "de": "Deutsch", "es": "Español", "fr": "Français", "it": "Italiano", "pt-BR": "Português (Brasil)", "ru": "Русский", "ja": "日本語", "ko": "한국어", "zh-CN": "简体中文", "ar": "العربية" };
     // the Dashboard shot is a real capture (en/es/fr); the Dev Cleanup shot exists in every language

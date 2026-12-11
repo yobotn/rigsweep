@@ -38,7 +38,7 @@ Node、Python、Java、.NET などの孤立した開発サーバーやアイド�
 
 ### AI エージェント向け
 
-rigsweep --disk-report --json と --disk-clean --safe --dry-run は管理者権限なしで動き、rigsweep --mcp は MCP サーバーです。Claude Code、Cursor、Codex が空き容量を確認し、何が使っているかを見て、自動で作り直されるキャッシュを空にできます。
+rigsweep --disk-report --json と --disk-clean --safe --dry-run は管理者権限なしで動き、rigsweep --mcp は MCP サーバーです。Claude Code、Cursor、Codex が空き容量を確認し、何が使っているかを見て、自動で作り直されるキャッシュを空にできます。rigsweep と free-port の 2 つのスキルで、Claude Code がいつ使うべきかを知り、サーバーを起動する前に空きポートを取得します。
 
 ### ハードウェア
 

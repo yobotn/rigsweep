@@ -38,7 +38,7 @@ Node, Python, Java, .NET 등에서 분리되었거나 유휴 상태인 개발 �
 
 ### AI 에이전트용
 
-rigsweep --disk-report --json과 --disk-clean --safe --dry-run은 관리자 권한 없이 동작하고, rigsweep --mcp는 MCP 서버입니다. Claude Code, Cursor, Codex가 여유 공간을 확인하고, 무엇이 차지하는지 보고, 저절로 다시 만들어지는 캐시를 비울 수 있습니다.
+rigsweep --disk-report --json과 --disk-clean --safe --dry-run은 관리자 권한 없이 동작하고, rigsweep --mcp는 MCP 서버입니다. Claude Code, Cursor, Codex가 여유 공간을 확인하고, 무엇이 차지하는지 보고, 저절로 다시 만들어지는 캐시를 비울 수 있습니다. rigsweep와 free-port 두 스킬이 Claude Code에 언제 사용할지 알려 주고, 서버를 시작하기 전에 빈 포트를 받게 합니다.
 
 ### 하드웨어
 
