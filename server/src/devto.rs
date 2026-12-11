@@ -343,6 +343,8 @@ pub async fn push(pool: &PgPool, dt: &DevTo, site_dir: &Path, slug: &str, publis
     let art = local_guides(site_dir, &dt.site_url).into_iter().find(|(s, _)| s == slug).map(|(_, a)| a).ok_or(None)?;
     let row = rows(pool).await.map_err(|e| Some(e.into()))?.into_iter().find(|r| r.slug == slug).ok_or(None)?;
     let r = dt.update(row.article_id, &art, publish || row.published).await.map_err(Some)?;
+    // dev.to's answer to the PUT can still say published: false right after publishing: read it back
+    let r = dt.mine().await.ok().and_then(|all| all.into_iter().find(|x| x.id == r.id)).unwrap_or(r);
     save(pool, slug, &r, &art.hash()).await.map_err(|e| Some(e.into()))?;
     tracing::info!(slug = %slug, article = r.id, published = r.published, "dev.to post sent");
     Ok(json!({ "slug": slug, "id": r.id, "url": r.url, "published": r.published }))
