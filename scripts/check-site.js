@@ -21,6 +21,16 @@ const dirs = (rel) => fs.readdirSync(path.join(docs, rel), { withFileTypes: true
   .flatMap((e) => { const r = rel ? `${rel}/${e.name}` : e.name; return [r, ...dirs(r)]; });
 const pages = ["index.html", "404.html", ...dirs("").filter((d) => fs.existsSync(path.join(docs, d, "index.html"))).map((d) => `${d}/index.html`)];
 
+// ---- guides: dev.to tags (the stats server cross-posts them, ADR 0007) ----
+for (const d of dirs("guides").filter((d) => /^guides\/[^/]+$/.test(d) && fs.existsSync(path.join(docs, d, "index.md")))) {
+  const html = read(`${d}/index.html`);
+  const kw = (html.match(/<meta name="keywords" content="([^"]*)"/) || [])[1];
+  const tags = (kw || "").split(",").map((t) => t.trim()).filter(Boolean);
+  if (!tags.length) fail(`${d}/index.html`, 'needs <meta name="keywords" content="tag1, tag2"> with its dev.to tags');
+  else if (tags.length > 4 || tags.some((t) => !/^[a-z0-9]{1,30}$/.test(t))) fail(`${d}/index.html`, `dev.to tags are at most 4, lowercase letters and digits only: "${kw}"`);
+  if (/\{%|\{\{/.test(read(`${d}/index.md`))) fail(`${d}/index.md`, "{% or {{ breaks dev.to (Liquid tags); reword or escape it");
+}
+
 // ---- every page: internal links, canonical, Open Graph ----
 for (const f of pages) {
   const html = read(f);

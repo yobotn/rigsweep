@@ -174,8 +174,8 @@ the tunnel in the Cloudflare dashboard. The site keeps serving while the databas
 - *Deploy SSH key*: make a new key pair, put the `.pub` in `/home/apps/.ssh/authorized_keys`, replace the
   `DEPLOY_SSH_KEY` secret in GitHub, then remove the old line from `authorized_keys`.
 - *dev.to API key*: revoke it on dev.to (Settings → Extensions), make a new one, put it in `devto.env`, run
-  `push-secret.sh devto apps` and `pm2 startOrReload`. To turn cross-posting off, delete `/etc/yobotn/devto.env`
-  and reload.
+  `push-secret.sh devto apps` and `pm2 startOrReload`. To turn cross-posting off right away, revoke the key on
+  dev.to (pm2 may keep an env value it already had after the file is deleted).
 - *Tunnel token*: rotate it in Cloudflare Zero Trust, then `push-secret.sh cloudflared` and
   `sudo systemctl restart cloudflared`.
 - *Updater signing key*: can't be swapped in place (its public key is compiled into the app). Ship a release

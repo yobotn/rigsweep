@@ -419,6 +419,16 @@ mod tests {
         assert_eq!(a.hash().len(), 16);
     }
 
+    /// The real dev.to over HTTPS with a key that can't work: a 401 shows TLS (rustls, ring, the
+    /// platform verifier) and the request are fine. Needs the internet: cargo test -- --ignored
+    #[tokio::test]
+    #[ignore]
+    async fn real_dev_to_answers_over_https() {
+        let dt = DevTo::new("https://dev.to/api", "not-a-real-key", "https://rigsweep.com").unwrap();
+        let e = dt.mine().await.unwrap_err().to_string();
+        assert!(e.contains("401"), "{e}");
+    }
+
     #[test]
     fn slugs_and_dates() {
         assert!(slug_ok("phone-cant-reach-dev-server-windows"));
