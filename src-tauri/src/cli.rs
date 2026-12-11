@@ -20,7 +20,7 @@ use std::io::{BufRead, Write};
 
 use crate::{devdisk, hardware, netmon};
 
-const FLAGS: &[&str] = &["--disk-report", "--disk-clean", "--port", "--free-port", "--lan", "--mcp", "--help", "-h", "/?", "--version", "-V"];
+pub(crate) const FLAGS: &[&str] = &["--disk-report", "--disk-clean", "--port", "--free-port", "--lan", "--mcp", "--help", "-h", "/?", "--version", "-V"];
 
 const HELP: &str = "RigSweep: free up RAM, CPU and disk on Windows dev machines.
 Run without arguments to open the app. Headless commands (no administrator rights needed):
@@ -76,9 +76,7 @@ pub fn try_run(args: &[String]) -> bool {
                 2
             }
             prefer => {
-                // the folder's name only: other users of Keeprun see hold labels
-                let here = std::env::current_dir().ok().and_then(|d| d.file_name().map(|n| n.to_string_lossy().into_owned()));
-                match crate::freeport::free_port(prefer.flatten(), here.as_deref()) {
+                match crate::freeport::free_port(prefer.flatten(), crate::freeport::label_here().as_deref()) {
                     Ok(p) if json_out => {
                         print_json(&json!(p));
                         0
@@ -306,25 +304,6 @@ fn print_clean(v: &Value) {
 
 // ---------- MCP server (JSON-RPC 2.0, one message per line on stdin/stdout) ----------
 
-fn tools() -> Value {
-    json!([
-        { "name": "drive_space", "description": "Size and free space of every drive on this Windows PC.",
-          "inputSchema": { "type": "object", "properties": {} } },
-        { "name": "disk_report", "description": "What takes disk space on this developer PC: package and tool caches (npm, pip, Cargo, Go, NuGet, Gradle, Playwright, Hugging Face, AI editors...), Windows leftovers, old build and dependency folders in projects, git worktrees left by AI agents, Claude Code chat history per project (and whether its folder still exists), and Docker/WSL virtual disks. Read-only.",
-          "inputSchema": { "type": "object", "properties": {} } },
-        { "name": "free_disk_space", "description": "Empty only the caches that rebuild themselves on the next install or build (never projects, worktrees, the Recycle Bin or downloads that are slow to get back). Defaults to a dry run that only reports what would be freed; pass dry_run=false to clean.",
-          "inputSchema": { "type": "object", "properties": { "dry_run": { "type": "boolean", "default": true } } } },
-        { "name": "port_owner", "description": "Which processes hold a local TCP/UDP port (e.g. why port 3000 is already in use), with PID and command line. keeprun_app names the Keeprun app a listener belongs to: restart it with `kr restart <app>` instead of ending it.",
-          "inputSchema": { "type": "object", "properties": { "port": { "type": "integer", "minimum": 1, "maximum": 65535 } }, "required": ["port"] } },
-        { "name": "free_port", "description": "A free TCP port for a server you start yourself (tests, a scratch or preview server, a second worktree). Call it before starting such a server instead of trying 3000, 3001... and pass the port to it (PORT=<port>, --port <port>). The port is held for hold_secs (5 minutes) so no other agent gets it meanwhile; start the server within that time. When Keeprun runs on this PC, the port comes from Keeprun, which also keeps its apps' ports out. Returns {port, held_until (Unix seconds), hold_secs, source}.",
-          "inputSchema": { "type": "object", "properties": { "prefer": { "type": "integer", "minimum": 1, "maximum": 65535, "description": "Use this port when it is free, e.g. the port the project usually takes." }, "for": { "type": "string", "description": "Who the port is for. Defaults to the current folder." } } } },
-        { "name": "lan_check", "description": "Why another device (a phone, a second PC) can't open a dev server running on this Windows PC, and what to fix: the address to use (Wi-Fi/Ethernet, Tailscale), whether the server listens on localhost only and the flag that fixes it, Windows Firewall rules and the network's Public/Private type, Next.js allowedDevOrigins, package.json scripts pinned to localhost, and .env keys pointing at localhost (names only, never values). Read-only: firewall changes are made by the user in the RigSweep app.",
-          "inputSchema": { "type": "object", "properties": { "port": { "type": "integer", "minimum": 1, "maximum": 65535 } }, "required": ["port"] } },
-        { "name": "report_cleanup", "description": "After you deleted folders that RigSweep asked you to check (git worktrees, program leftovers), tell it which paths so it can count the space as freed with your help. Pass the exact paths only, never sizes: RigSweep checks each path is really gone and credits the size it measured itself. Paths it never handed to an AI, or that still exist, count for nothing. Deletes nothing.",
-          "inputSchema": { "type": "object", "properties": { "paths": { "type": "array", "items": { "type": "string" }, "minItems": 1, "maxItems": 200 } }, "required": ["paths"] } },
-    ])
-}
-
 fn call_tool(name: &str, args: &Value) -> Result<Value, String> {
     match name {
         "drive_space" => Ok(json!(hardware::volumes()?)),
@@ -346,8 +325,7 @@ fn call_tool(name: &str, args: &Value) -> Result<Value, String> {
                 Value::Null => None,
                 v => Some(v.as_u64().filter(|p| (1..=65535).contains(p)).ok_or("prefer must be 1-65535")? as u16),
             };
-            let here = std::env::current_dir().ok().map(|d| d.display().to_string());
-            let label = args["for"].as_str().map(str::to_string).or(here);
+            let label = args["for"].as_str().map(str::to_string).or_else(crate::freeport::label_here);
             Ok(json!(crate::freeport::free_port(prefer, label.as_deref())?))
         }
         "lan_check" => {
@@ -379,10 +357,10 @@ fn mcp() {
                 "protocolVersion": msg["params"]["protocolVersion"].as_str().unwrap_or("2025-06-18"),
                 "capabilities": { "tools": {} },
                 "serverInfo": { "name": "rigsweep", "version": env!("CARGO_PKG_VERSION") },
-                "instructions": "RigSweep frees disk space on Windows developer PCs. Call disk_report first; free_disk_space only empties caches that rebuild themselves and is a dry run unless dry_run=false. Before starting a server of your own (tests, a preview), get its port from free_port instead of trying ports; port_owner says what holds a port.",
+                "instructions": crate::agent_rules::mcp_instructions(),
             })),
             "ping" => Ok(json!({})),
-            "tools/list" => Ok(json!({ "tools": tools() })),
+            "tools/list" => Ok(json!({ "tools": crate::agent_rules::tools() })),
             "tools/call" => {
                 let r = call_tool(msg["params"]["name"].as_str().unwrap_or(""), &msg["params"]["arguments"]);
                 Ok(match r {

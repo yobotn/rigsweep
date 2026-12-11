@@ -53,6 +53,12 @@ fn clean_label(label: Option<&str>) -> Option<String> {
     (!s.is_empty()).then(|| s.to_string())
 }
 
+/// The label of a port asked for from the current folder: the folder's name only, never its
+/// path, because every user of Keeprun sees hold labels.
+pub fn label_here() -> Option<String> {
+    std::env::current_dir().ok().and_then(|d| d.file_name().map(|n| n.to_string_lossy().into_owned()))
+}
+
 /// A free port, held for HOLD_SECS: from Keeprun when it runs, else from RigSweep's own holds.
 pub fn free_port(prefer: Option<u16>, label: Option<&str>) -> Result<FreePort, String> {
     if crate::elevation::is_elevated() {

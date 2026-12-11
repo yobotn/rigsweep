@@ -39,7 +39,7 @@ Other clients take the same command in their MCP settings: `{"command": "C:\\Pro
 
 Claude Desktop: install `rigsweep-<version>.mcpb` from the [latest release](https://github.com/yobotn/rigsweep/releases/latest); it holds its own copy of `rigsweep.exe`, so RigSweep doesn't have to be installed. RigSweep is also in the [MCP Registry](https://registry.modelcontextprotocol.io/) as `io.github.yobotn/rigsweep`.
 
-The `free-port` skill tells agents to take a port from `free_port` before starting a server: copy [`skills/free-port/SKILL.md`](https://github.com/yobotn/rigsweep/blob/main/skills/free-port/SKILL.md) to `%USERPROFILE%\.claude\skills\free-port\` for Claude Code.
+Two skills tell agents when to use RigSweep without the MCP server: [`rigsweep`](https://github.com/yobotn/rigsweep/blob/main/skills/rigsweep/SKILL.md) (low disk space, a port in use, a phone that can't reach the dev server, and what stays in the app) and [`free-port`](https://github.com/yobotn/rigsweep/blob/main/skills/free-port/SKILL.md) (take a port before starting a server, shared with Keeprun). For Claude Code, copy each `SKILL.md` to `%USERPROFILE%\.claude\skills\<name>\`.
 
 ## Using it from an agent or script
 

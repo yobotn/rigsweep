@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod actions;
+mod agent_rules;
 mod aicheck;
 mod asuser;
 mod analyzer;
