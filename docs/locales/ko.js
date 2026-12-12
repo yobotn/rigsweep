@@ -7,6 +7,7 @@ T["ko"] = {
     "hero.title": "<span>에이전트</span>를 위한 여유 공간.",
     "hero.sub": "AI 에이전트 세션, 잊고 있던 개발 서버, Windows 백그라운드 서비스로 가득 찬 Windows 개발 PC의 RAM과 CPU를 확보하세요. 모든 변경 사항은 되돌릴 수 있습니다.",
     "hero.meta": "Windows 10 / 11 · 약 3MB 설치 프로그램 · 11개 언어",
+    "install.ps": "또는 PowerShell에 붙여넣기:", "install.copy": "복사", "install.copied": "복사됨", "install.note": "GitHub Releases에서 최신 설치 프로그램을 내려받고 실행 전에 SHA-256을 확인합니다.",
     "live.disk": "디스크 공간 확보",
     "live.ram": "RAM 회수",
     "live.tabs": "개 브라우저 탭 절전",

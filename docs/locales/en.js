@@ -8,6 +8,7 @@ T["en"] = {
     "hero.title": "Room for your <span>agents</span>.",
     "hero.sub": "Free up RAM and CPU on Windows dev machines cluttered by AI-agent sessions, forgotten dev servers and background Windows services. Every change is reversible.",
     "hero.meta": "Windows 10 / 11 · ~3 MB installer · 11 languages",
+    "install.ps": "Or paste this into PowerShell:", "install.copy": "Copy", "install.copied": "Copied", "install.note": "It downloads the latest installer from GitHub Releases and checks its SHA-256 before running it.",
     "live.disk": "disk space freed",
     "live.ram": "RAM recovered",
     "live.tabs": "browser tabs slept",

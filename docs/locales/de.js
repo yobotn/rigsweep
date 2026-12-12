@@ -7,6 +7,7 @@ T["de"] = {
     "hero.title": "Platz für Ihre <span>Agents</span>.",
     "hero.sub": "Geben Sie RAM und CPU auf Windows-Entwicklerrechnern frei, die von KI-Agent-Sitzungen, vergessenen Dev-Servern und Windows-Hintergrunddiensten überladen sind. Jede Änderung lässt sich rückgängig machen.",
     "hero.meta": "Windows 10 / 11 · Installationsprogramm mit ~3 MB · 11 Sprachen",
+    "install.ps": "Oder in PowerShell einfügen:", "install.copy": "Kopieren", "install.copied": "Kopiert", "install.note": "Lädt das neueste Installationsprogramm von GitHub Releases und prüft vor dem Start seinen SHA-256-Hash.",
     "live.disk": "Speicherplatz freigegeben",
     "live.ram": "RAM zurückgewonnen",
     "live.tabs": "Browser-Tabs schlafen gelegt",

@@ -7,6 +7,7 @@ T["ja"] = {
     "hero.title": "<span>エージェント</span>にもっと余裕を。",
     "hero.sub": "AI エージェントのセッション、放置された開発サーバー、Windows のバックグラウンド サービスで埋まった Windows 開発マシンの RAM と CPU を解放します。すべての変更は元に戻せます。",
     "hero.meta": "Windows 10 / 11 · 約 3 MB のインストーラー · 11 言語対応",
+    "install.ps": "または PowerShell に貼り付け:", "install.copy": "コピー", "install.copied": "コピーしました", "install.note": "GitHub Releases から最新のインストーラーをダウンロードし、実行前に SHA-256 を確認します。",
     "live.disk": "のディスク容量を解放",
     "live.ram": "の RAM を回復",
     "live.tabs": "個のタブをスリープ",

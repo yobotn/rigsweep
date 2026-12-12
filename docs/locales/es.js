@@ -7,6 +7,7 @@ T["es"] = {
     "hero.title": "Espacio para tus <span>agentes</span>.",
     "hero.sub": "Libera RAM y CPU en equipos Windows de desarrollo saturados por sesiones de agentes de IA, servidores dev olvidados y servicios de Windows en segundo plano. Cada cambio es reversible.",
     "hero.meta": "Windows 10 / 11 · instalador de ~3 MB · 11 idiomas",
+    "install.ps": "O pégalo en PowerShell:", "install.copy": "Copiar", "install.copied": "Copiado", "install.note": "Descarga el instalador más reciente de GitHub Releases y comprueba su SHA-256 antes de ejecutarlo.",
     "live.disk": "de disco liberado",
     "live.ram": "de RAM recuperada",
     "live.tabs": "pestañas dormidas",

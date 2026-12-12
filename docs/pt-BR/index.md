@@ -155,6 +155,8 @@ O RigSweep altera serviços do Windows, tarefas agendadas, políticas do Registr
 
 Instale, faça uma medição de linha de base, limpe e meça de novo.
 
+Baixa o instalador mais recente do GitHub Releases e confere o SHA-256 antes de executá-lo.
+
 ### 🔏 Assinatura de código
 
 Assinatura de código gratuita fornecida pela SignPath.io, certificado da SignPath Foundation (solicitação em andamento; as versões atuais ainda não são assinadas). Os instaladores são compilados a partir do código-fonte com tag pelo GitHub Actions. Sem telemetria, sem análises. A única solicitação de rede é a verificação de atualizações, e somente se você ativá-la ou clicar em Verificar agora.

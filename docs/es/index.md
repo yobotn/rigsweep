@@ -155,6 +155,8 @@ RigSweep modifica servicios de Windows, tareas programadas, directivas del regis
 
 Instala, toma una medición base, limpia y vuelve a medir.
 
+Descarga el instalador más reciente de GitHub Releases y comprueba su SHA-256 antes de ejecutarlo.
+
 ### 🔏 Firma de código
 
 Firma de código gratuita proporcionada por SignPath.io, certificado de SignPath Foundation (solicitud en curso; las versiones actuales aún no están firmadas). Los instaladores se compilan desde el código etiquetado con GitHub Actions. Sin telemetría ni analíticas. La única petición de red es la búsqueda de actualizaciones, y solo si la activas o haces clic en Buscar ahora.

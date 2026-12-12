@@ -155,6 +155,8 @@ RigSweep ändert Windows-Dienste, geplante Aufgaben, Registrierungsrichtlinien u
 
 Installieren, Referenzwert messen, aufräumen, dann erneut messen.
 
+Lädt das neueste Installationsprogramm von GitHub Releases und prüft vor dem Start seinen SHA-256-Hash.
+
 ### 🔏 Codesignierung
 
 Kostenlose Codesignierung bereitgestellt von SignPath.io, Zertifikat von der SignPath Foundation (Antrag läuft; aktuelle Releases sind noch nicht signiert). Die Installationsprogramme werden von GitHub Actions aus dem getaggten Quellcode erstellt. Keine Telemetrie, keine Analysen. Die einzige Netzwerkanfrage ist die Suche nach Updates, und nur, wenn Sie sie aktivieren oder auf „Jetzt suchen“ klicken.

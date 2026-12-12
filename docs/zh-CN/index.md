@@ -155,6 +155,8 @@ RigSweep 会更改 Windows 服务、计划任务、注册表策略和 Microsoft 
 
 安装，测量一次基线，清理，然后再测量一次。
 
+从 GitHub Releases 下载最新安装程序，并在运行前校验其 SHA-256。
+
 ### 🔏 代码签名
 
 免费代码签名由 SignPath.io 提供，证书由 SignPath Foundation 颁发（申请处理中，当前版本尚未签名）。安装程序由 GitHub Actions 基于带标签的源代码构建。没有遥测，没有分析。唯一的网络请求是更新检查，而且仅在你开启该功能或单击“立即检查”时才会发出。

@@ -7,6 +7,7 @@ T["zh-CN"] = {
     "hero.title": "给你的<span>智能体</span>腾出空间。",
     "hero.sub": "Windows 开发机被 AI 智能体会话、遗忘的开发服务器和 Windows 后台服务占满？RigSweep 帮你释放内存和 CPU。每项更改都可以撤消。",
     "hero.meta": "Windows 10 / 11 · 安装程序约 3 MB · 11 种语言",
+    "install.ps": "或粘贴到 PowerShell：", "install.copy": "复制", "install.copied": "已复制", "install.note": "从 GitHub Releases 下载最新安装程序，并在运行前校验其 SHA-256。",
     "live.disk": "磁盘空间已释放",
     "live.ram": "内存已回收",
     "live.tabs": "个标签页已休眠",
