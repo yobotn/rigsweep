@@ -57,6 +57,42 @@ const hreflang = ["<!--hreflang-->", ...LANGS.map((l) => `  <link rel="alternate
   `  <link rel="alternate" hreflang="x-default" href="${urlFor("en")}" />`, "  <!--/hreflang-->"].join("\n");
 const langNav = (cur) => LANGS.map((l) => `<a href="${l === "en" ? "/" : "/" + l + "/"}" hreflang="${l}" lang="${l}"${l === cur ? ' aria-current="page"' : ""}>${LANG_NAMES[l]}</a>`).join(" ");
 
+// ---- the site footer: one markup for every page, styled by docs/footer.css ----
+// Homepages get it in their language with data-t keys (the picker swaps them at runtime); inner pages get it in English.
+const LUCIDE = JSON.parse(read("docs/icons.js").match(/const LUCIDE = (\{.*?\});/)[1]);
+const svg = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LUCIDE[n]}</svg>`;
+const GH = "https://github.com/yobotn/rigsweep", REL = GH + "/releases/latest";
+const footer = (l, nl, live) => {
+  const d = T[l], g = (k) => esc(d[k] ?? en[k]), t = (k) => (live ? ` data-t="${k}"` : "");
+  const home = l === "en" ? "/" : `/${l}/`;
+  const a = (href, key) => `<li><a href="${href}"${t(key)}>${g(key)}</a></li>`;
+  const raw = (href, text) => `<li><a href="${href}">${text}</a></li>`;
+  const col = (key, items) => `<div><h2${t(key)}>${g(key)}</h2><ul>${items.join("")}</ul></div>`;
+  return [
+    '<footer class="site-foot">', '<div class="foot-in">', '<div class="foot-top">',
+    `<div class="foot-brand"><a class="foot-logo" href="${home}"><img src="/mark.svg" alt="" width="24" height="24" />RigSweep</a>`,
+    `<p class="foot-pitch"${t("foot.pitch")}>${g("foot.pitch")}</p>`,
+    `<div class="foot-cta"><a class="foot-btn primary" href="${REL}">${svg("download")}<span${t("foot.dl")}>${g("foot.dl")}</span></a><a class="foot-btn" href="${GH}">${svg("star")}<span${t("foot.gh")}>${g("foot.gh")}</span></a></div></div>`,
+    '<nav class="foot-cols" aria-label="Footer">',
+    col("foot.product", [a(home + "#features", "nav.features"), a(home + "#faq", "nav.faq"), a(home + "#trust", "nav.trust"), a(GH + "/releases", "foot.notes"), a(GH + "/issues/12", "foot.vote")]),
+    col("foot.resources", [a("/guides/", "foot.guides"), a("/compare/", "foot.compare"), a("/cli/", "foot.cli"), raw("/developers/", "API"), raw("/llms.txt", "llms.txt")]),
+    col("foot.project", [a("/about/", "foot.about"), a("/privacy/", "foot.privacy"), a("/contact/", "foot.contact"), a(home + "#disclaimer", "foot.disc"), a(GH + "/issues", "foot.issues"), raw(GH, "GitHub")]),
+    "</nav>", "</div>",
+    `<nav class="foot-langs" aria-label="Languages">${svg("globe")}${langNav(l)}</nav>`,
+    `<div class="foot-bottom"><div class="foot-meta"><span${t("foot.l")}>${g("foot.l")}</span><a href="${GH}/releases/tag/v${version}">v${version}</a><a href="https://github.com/yobotn">@yobotn</a></div><a class="foot-up" href="#">${svg("arrow-up")}<span${t("foot.top")}>${g("foot.top")}</span></a></div>`,
+    "</div>", "</footer>",
+  ].join(nl);
+};
+// puts the footer (and its stylesheet, cache-busted) into a page that has a <footer> element
+const withFooter = (h, l, live) => {
+  if (!/<footer[\s>]/.test(h)) return h;
+  const nl = h.includes("\r\n") ? "\r\n" : "\n";
+  const link = `<link rel="stylesheet" href="/footer.css?v=${hash("/footer.css")}" />`;
+  h = /<link rel="stylesheet" href="\/footer\.css[^"]*" \/>/.test(h) ? h.replace(/<link rel="stylesheet" href="\/footer\.css[^"]*" \/>/, link)
+    : h.replace(/(\r?\n)(\s*)<\/head>/, `$1  ${link}$1$2</head>`);
+  return h.replace(/<footer[\s>][\s\S]*?<\/footer>/, () => footer(l, nl, live));
+};
+
 function homepage(src, l) {
   const dict = T[l];
   let h = bake(src, dict);
@@ -69,7 +105,7 @@ function homepage(src, l) {
   h = h.replace(/(<meta property="og:locale" content=")[^"]*"/, `$1${OG_LOCALE[l]}"`);
   h = h.includes("<!--hreflang-->") ? h.replace(/<!--hreflang-->[\s\S]*?<!--\/hreflang-->/, hreflang)
     : h.replace(/(<link rel="canonical"[^>]*>)/, `$1\n  ${hreflang}`);
-  h = h.replace(/<!--langs-->[\s\S]*?<!--\/langs-->/, `<!--langs-->${langNav(l)}<!--/langs-->`);
+  h = withFooter(h, l, true);
   h = h.replace(/"softwareVersion": "[^"]*"/, `"softwareVersion": "${version}"`);
   h = h.replace(/("@type": "FAQPage",[\s\S]*?"mainEntity": \[\r?\n)[\s\S]*?(\r?\n\s*\])/, `$1${faqLd(dict).join(",\n")}$2`);
   // the hero shot in the page language, where a translated one exists
@@ -80,7 +116,7 @@ const source = read("docs/index.html");
 const html = homepage(source, "en");
 const langPages = Object.fromEntries(LANGS.filter((l) => l !== "en").map((l) => [l, homepage(source, l)]));
 if (missing.length) { console.error("✗ keys missing from en.js: " + [...new Set(missing)].join(", ")); process.exit(1); }
-for (const l of LANGS) for (const k of ["meta.title", "meta.desc"]) if (!T[l][k]) { console.error(`✗ docs/locales/${l}.js lacks ${k}`); process.exit(1); }
+for (const l of LANGS) for (const k of ["meta.title", "meta.desc", ...Object.keys(en).filter((k) => k.startsWith("foot."))]) if (!T[l][k]) { console.error(`✗ docs/locales/${l}.js lacks ${k}`); process.exit(1); }
 
 // ---- index.md ----
 const list = (prefix) => Object.keys(en).filter((k) => k.startsWith(prefix)).map((k) => `- ${md(en[k])}`).join("\n");
@@ -186,7 +222,7 @@ for (const [l, h] of Object.entries(langPages)) { out[`docs/${l}/index.html`] = 
 const walk = (dir) => fs.readdirSync(p(dir), { withFileTypes: true }).filter((e) => e.isDirectory()).sort((a, b) => a.name.localeCompare(b.name))
   .flatMap((e) => [`${dir}/${e.name}`, ...walk(`${dir}/${e.name}`)]);
 for (const d of walk("docs")) {
-  if (!(`${d}/index.html` in out) && fs.existsSync(p(`${d}/index.html`))) out[`${d}/index.html`] = bustBrand(read(`${d}/index.html`));
+  if (!(`${d}/index.html` in out) && fs.existsSync(p(`${d}/index.html`))) out[`${d}/index.html`] = bustBrand(withFooter(read(`${d}/index.html`), "en", false));
   if (!(`${d}/index.md` in out) && fs.existsSync(p(`${d}/index.html`))) out[`${d}/index.md`] = pageMd(read(`${d}/index.html`));
 }
 out["docs/404.html"] = bustBrand(read("docs/404.html"));

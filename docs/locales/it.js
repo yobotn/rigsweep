@@ -54,6 +54,7 @@ T["it"] = {
     "sign.h": "🔏 Firma del codice", "sign.p": "Firma del codice gratuita fornita da SignPath.io, certificato di SignPath Foundation (richiesta in corso; le release attuali non sono ancora firmate). I programmi di installazione vengono compilati da GitHub Actions a partire dal sorgente con tag. Nessuna telemetria, nessuno strumento di analisi. L'unica richiesta di rete è la ricerca di aggiornamenti, e solo se la attivi o fai clic su Cerca ora.", "sign.link": "Criteri di firma del codice e informativa sulla privacy →", "start.h": "🚀 Dai un po' di spazio ai tuoi agenti", "start.p": "Installa, acquisisci una misurazione di riferimento, fai pulizia e poi misura di nuovo.",
     "foot.l": "RigSweep · gratis per sempre con licenza MIT", "foot.issues": "Segnala un problema", "foot.disc": "Avviso legale",
     "foot.cli": "CLI", "nav.faq": "FAQ",
+    "foot.pitch": "Trova i server di sviluppo e le sessioni degli agenti che hai dimenticato e libera la RAM, la CPU e il disco che occupano. Ogni modifica si può annullare.", "foot.product": "Prodotto", "foot.resources": "Risorse", "foot.project": "Progetto", "foot.notes": "Note di rilascio", "foot.guides": "Guide", "foot.compare": "Confronti", "foot.dl": "Scarica per Windows", "foot.gh": "Vedi su GitHub", "foot.top": "Torna su",
     "foot.vote": "Vota le funzionalità",
     "foot.about": "Informazioni",
     "foot.privacy": "Privacy",

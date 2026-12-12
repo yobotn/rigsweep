@@ -54,6 +54,7 @@ T["de"] = {
     "sign.h": "🔏 Codesignierung", "sign.p": "Kostenlose Codesignierung bereitgestellt von SignPath.io, Zertifikat von der SignPath Foundation (Antrag läuft; aktuelle Releases sind noch nicht signiert). Die Installationsprogramme werden von GitHub Actions aus dem getaggten Quellcode erstellt. Keine Telemetrie, keine Analysen. Die einzige Netzwerkanfrage ist die Suche nach Updates, und nur, wenn Sie sie aktivieren oder auf „Jetzt suchen“ klicken.", "sign.link": "Codesignierung & Datenschutzerklärung →", "start.h": "🚀 Schaffen Sie Platz für Ihre Agents", "start.p": "Installieren, Referenzwert messen, aufräumen, dann erneut messen.",
     "foot.l": "RigSweep · für immer kostenlos unter der MIT-Lizenz", "foot.issues": "Problem melden", "foot.disc": "Haftungsausschluss",
     "foot.cli": "CLI", "nav.faq": "FAQ",
+    "foot.pitch": "Findet vergessene Dev-Server und Agent-Sitzungen und gibt den RAM, die CPU und den Speicherplatz frei, den sie belegen. Jede Änderung lässt sich rückgängig machen.", "foot.product": "Produkt", "foot.resources": "Ressourcen", "foot.project": "Projekt", "foot.notes": "Versionshinweise", "foot.guides": "Anleitungen", "foot.compare": "Vergleiche", "foot.dl": "Für Windows herunterladen", "foot.gh": "Auf GitHub ansehen", "foot.top": "Nach oben",
     "foot.vote": "Über Funktionen abstimmen",
     "foot.about": "Über",
     "foot.privacy": "Datenschutz",

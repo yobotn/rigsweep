@@ -54,6 +54,7 @@ T["ja"] = {
     "sign.h": "🔏 コード署名", "sign.p": "無料のコード署名は SignPath.io が提供し、証明書は SignPath Foundation が発行します (申請中のため、現在のリリースはまだ署名されていません)。インストーラーは、タグ付けされたソースから GitHub Actions でビルドされます。テレメトリも分析もありません。唯一のネットワーク要求は更新プログラムの確認で、それもオンにした場合か [今すぐ確認] をクリックした場合に限られます。", "sign.link": "コード署名とプライバシー ポリシー →", "start.h": "🚀 エージェントに余裕を", "start.p": "インストールしてベースラインを測定し、クリーンアップしてから、もう一度測定しましょう。",
     "foot.l": "RigSweep · MIT ライセンスでずっと無料", "foot.issues": "問題を報告", "foot.disc": "免責事項",
     "foot.cli": "CLI", "nav.faq": "FAQ",
+    "foot.pitch": "忘れたままの開発サーバーやエージェント セッションを見つけ、それらが使っている RAM、CPU、ディスクを解放します。すべての変更は元に戻せます。", "foot.product": "製品", "foot.resources": "リソース", "foot.project": "プロジェクト", "foot.notes": "リリース ノート", "foot.guides": "ガイド", "foot.compare": "比較", "foot.dl": "Windows 版をダウンロード", "foot.gh": "GitHub で見る", "foot.top": "ページの先頭へ",
     "foot.vote": "機能に投票",
     "foot.about": "概要",
     "foot.privacy": "プライバシー",

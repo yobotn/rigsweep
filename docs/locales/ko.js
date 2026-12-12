@@ -54,6 +54,7 @@ T["ko"] = {
     "sign.h": "🔏 코드 서명", "sign.p": "SignPath.io에서 무료 코드 서명을 제공하며, 인증서는 SignPath Foundation에서 발급합니다(신청 진행 중이며 현재 릴리스는 아직 서명되지 않았습니다). 설치 프로그램은 GitHub Actions가 태그된 소스에서 빌드합니다. 원격 분석과 사용 통계 수집이 없습니다. 유일한 네트워크 요청은 업데이트 확인이며, 사용자가 이를 켜거나 지금 확인을 클릭할 때만 발생합니다.", "sign.link": "코드 서명 및 개인정보 처리방침 →", "start.h": "🚀 에이전트에게 여유 공간을", "start.p": "설치하고, 기준값을 측정하고, 정리한 다음, 다시 측정하세요.",
     "foot.l": "RigSweep · MIT 라이선스로 영원히 무료", "foot.issues": "문제 보고", "foot.disc": "고지 사항",
     "foot.cli": "CLI", "nav.faq": "FAQ",
+    "foot.pitch": "잊고 있던 개발 서버와 에이전트 세션을 찾아 그들이 차지한 RAM, CPU, 디스크를 확보합니다. 모든 변경은 되돌릴 수 있습니다.", "foot.product": "제품", "foot.resources": "리소스", "foot.project": "프로젝트", "foot.notes": "릴리스 정보", "foot.guides": "가이드", "foot.compare": "비교", "foot.dl": "Windows용 다운로드", "foot.gh": "GitHub에서 보기", "foot.top": "맨 위로",
     "foot.vote": "기능 투표",
     "foot.about": "정보",
     "foot.privacy": "개인정보처리방침",

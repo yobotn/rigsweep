@@ -270,11 +270,6 @@
     .signing { max-width: 680px; margin: var(--s4) auto 0; padding-top: var(--s3); border-top: 1px solid var(--border); color: var(--muted); font-size: 14px; }
     .signing h3 { color: var(--text); font-size: 16px; margin: 0 0 var(--s1); }
     .signing p { margin: 0 0 var(--s1); }
-    footer { margin-top: var(--s5); padding: var(--s3) 0 var(--s4); border-top: 1px solid var(--border); color: var(--muted); font-size: 14px;
-      display: flex; justify-content: space-between; gap: var(--s2); flex-wrap: wrap; }
-    footer .langs { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; }
-    footer .langs a { color: var(--muted); }
-    footer .langs a[aria-current] { color: var(--text); }
 
     /* icons.js keeps each emoji in a .emo span beside its Lucide .ico twin; the page shows the icon */
     .ico { display: inline-flex; width: 1.1em; height: 1.1em; vertical-align: -0.18em; margin-inline-end: 0.4em; flex-shrink: 0; }
@@ -301,6 +296,7 @@
       .btn { width: 100%; }
     }
   </style>
+  <link rel="stylesheet" href="/footer.css?v=2f255218" />
 </head>
 <body>
   <nav class="nav" id="nav">
@@ -504,26 +500,36 @@
         <a href="https://github.com/yobotn/rigsweep#code-signing-policy" data-t="sign.link">コード署名とプライバシー ポリシー →</a>
       </div>
     </div>
-
-    <footer>
-      <div data-t="foot.l">RigSweep · MIT ライセンスでずっと無料</div>
-      <div><a href="https://github.com/yobotn/rigsweep">GitHub</a> (<a href="https://github.com/yobotn">@yobotn</a>) · <a href="https://github.com/yobotn/rigsweep/blob/main/LICENSE">MIT</a> · <a href="/cli/" data-t="foot.cli">CLI</a> · <a href="/developers/">API</a> · <a href="/guides/">Guides</a> · <a href="/compare/">Compare</a> · <a href="/about/" data-t="foot.about">概要</a> · <a href="/privacy/" data-t="foot.privacy">プライバシー</a> · <a href="/contact/" data-t="foot.contact">お問い合わせ</a> · <a href="#disclaimer" data-t="foot.disc">免責事項</a> · <a href="https://github.com/yobotn/rigsweep/issues/12" data-t="foot.vote">機能に投票</a> · <a href="https://github.com/yobotn/rigsweep/issues" data-t="foot.issues">問題を報告</a></div>
-      <nav class="langs" aria-label="Languages"><!--langs--><a href="/" hreflang="en" lang="en">English</a> <a href="/de/" hreflang="de" lang="de">Deutsch</a> <a href="/es/" hreflang="es" lang="es">Español</a> <a href="/fr/" hreflang="fr" lang="fr">Français</a> <a href="/it/" hreflang="it" lang="it">Italiano</a> <a href="/pt-BR/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/ru/" hreflang="ru" lang="ru">Русский</a> <a href="/ja/" hreflang="ja" lang="ja" aria-current="page">日本語</a> <a href="/ko/" hreflang="ko" lang="ko">한국어</a> <a href="/zh-CN/" hreflang="zh-CN" lang="zh-CN">简体中文</a> <a href="/ar/" hreflang="ar" lang="ar">العربية</a><!--/langs--></nav>
-    </footer>
   </main>
+  <footer class="site-foot">
+<div class="foot-in">
+<div class="foot-top">
+<div class="foot-brand"><a class="foot-logo" href="/ja/"><img src="/mark.svg?v=1bbb9ad7" alt="" width="24" height="24" />RigSweep</a>
+<p class="foot-pitch" data-t="foot.pitch">忘れたままの開発サーバーやエージェント セッションを見つけ、それらが使っている RAM、CPU、ディスクを解放します。すべての変更は元に戻せます。</p>
+<div class="foot-cta"><a class="foot-btn primary" href="https://github.com/yobotn/rigsweep/releases/latest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/> <path d="m7 10 5 5 5-5"/></svg><span data-t="foot.dl">Windows 版をダウンロード</span></a><a class="foot-btn" href="https://github.com/yobotn/rigsweep"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg><span data-t="foot.gh">GitHub で見る</span></a></div></div>
+<nav class="foot-cols" aria-label="Footer">
+<div><h2 data-t="foot.product">製品</h2><ul><li><a href="/ja/#features" data-t="nav.features">機能</a></li><li><a href="/ja/#faq" data-t="nav.faq">FAQ</a></li><li><a href="/ja/#trust" data-t="nav.trust">ウイルス対策 FAQ</a></li><li><a href="https://github.com/yobotn/rigsweep/releases" data-t="foot.notes">リリース ノート</a></li><li><a href="https://github.com/yobotn/rigsweep/issues/12" data-t="foot.vote">機能に投票</a></li></ul></div>
+<div><h2 data-t="foot.resources">リソース</h2><ul><li><a href="/guides/" data-t="foot.guides">ガイド</a></li><li><a href="/compare/" data-t="foot.compare">比較</a></li><li><a href="/cli/" data-t="foot.cli">CLI</a></li><li><a href="/developers/">API</a></li><li><a href="/llms.txt">llms.txt</a></li></ul></div>
+<div><h2 data-t="foot.project">プロジェクト</h2><ul><li><a href="/about/" data-t="foot.about">概要</a></li><li><a href="/privacy/" data-t="foot.privacy">プライバシー</a></li><li><a href="/contact/" data-t="foot.contact">お問い合わせ</a></li><li><a href="/ja/#disclaimer" data-t="foot.disc">免責事項</a></li><li><a href="https://github.com/yobotn/rigsweep/issues" data-t="foot.issues">問題を報告</a></li><li><a href="https://github.com/yobotn/rigsweep">GitHub</a></li></ul></div>
+</nav>
+</div>
+<nav class="foot-langs" aria-label="Languages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/> <path d="M2 12h20"/></svg><a href="/" hreflang="en" lang="en">English</a> <a href="/de/" hreflang="de" lang="de">Deutsch</a> <a href="/es/" hreflang="es" lang="es">Español</a> <a href="/fr/" hreflang="fr" lang="fr">Français</a> <a href="/it/" hreflang="it" lang="it">Italiano</a> <a href="/pt-BR/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/ru/" hreflang="ru" lang="ru">Русский</a> <a href="/ja/" hreflang="ja" lang="ja" aria-current="page">日本語</a> <a href="/ko/" hreflang="ko" lang="ko">한국어</a> <a href="/zh-CN/" hreflang="zh-CN" lang="zh-CN">简体中文</a> <a href="/ar/" hreflang="ar" lang="ar">العربية</a></nav>
+<div class="foot-bottom"><div class="foot-meta"><span data-t="foot.l">RigSweep · MIT ライセンスでずっと無料</span><a href="https://github.com/yobotn/rigsweep/releases/tag/v0.17.0">v0.17.0</a><a href="https://github.com/yobotn">@yobotn</a></div><a class="foot-up" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/> <path d="M12 19V5"/></svg><span data-t="foot.top">ページの先頭へ</span></a></div>
+</div>
+</footer>
 
   <script src="/icons.js?v=ec138590" defer></script>
-  <script src="/locales/en.js?v=b4ea1988"></script>
-  <script src="/locales/de.js?v=f631efdf"></script>
-  <script src="/locales/es.js?v=c11f4629"></script>
-  <script src="/locales/fr.js?v=e1adf719"></script>
-  <script src="/locales/it.js?v=1ae4ad01"></script>
-  <script src="/locales/pt-BR.js?v=42da7afb"></script>
-  <script src="/locales/ru.js?v=9094ee3b"></script>
-  <script src="/locales/ja.js?v=af048105"></script>
-  <script src="/locales/ko.js?v=3c1bc635"></script>
-  <script src="/locales/zh-CN.js?v=45513613"></script>
-  <script src="/locales/ar.js?v=a77791f6"></script>
+  <script src="/locales/en.js?v=54964d31"></script>
+  <script src="/locales/de.js?v=0b14c0ac"></script>
+  <script src="/locales/es.js?v=ab9d4d88"></script>
+  <script src="/locales/fr.js?v=7ff3aeda"></script>
+  <script src="/locales/it.js?v=fa88a407"></script>
+  <script src="/locales/pt-BR.js?v=d8542172"></script>
+  <script src="/locales/ru.js?v=8cea54e3"></script>
+  <script src="/locales/ja.js?v=a60a6a98"></script>
+  <script src="/locales/ko.js?v=fe20b24c"></script>
+  <script src="/locales/zh-CN.js?v=53f1aeee"></script>
+  <script src="/locales/ar.js?v=35891e5f"></script>
   <script>
     const LANGS = { "en": "English", "de": "Deutsch", "es": "Español", "fr": "Français", "it": "Italiano", "pt-BR": "Português (Brasil)", "ru": "Русский", "ja": "日本語", "ko": "한국어", "zh-CN": "简体中文", "ar": "العربية" };
     // the Dashboard shot is a real capture (en/es/fr); the Dev Cleanup shot exists in every language
