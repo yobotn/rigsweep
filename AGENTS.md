@@ -6,12 +6,23 @@
 
 - **What:** RigSweep, a free MIT Windows app that frees RAM, CPU and disk on dev machines cluttered by AI-agent
   sessions, plus its headless CLI / MCP server, a Chrome extension, an anonymous stats API and the website.
-- **Standard:** project-engineering-standard v0.1 · **Level:** L2 (real users, anonymous usage stats)
+- **Standard:** [project-engineering-standard](https://github.com/yobotn/project-engineering-standard) @ `v0.2.0` · **Level:** L2 (real users, anonymous usage stats)
 - **Profiles:** CLI (the app's `--disk-report` / `--mcp` mode) + API service (`server/`) + Web app (`docs/`).
   The UI/UX standard also covers the Tauri UI (`ui/`) and the extension (`chrome-extension/`). From the AI
   application profile only the tools/agency and MCP rows apply: RigSweep exposes tools to agents, it calls no LLM.
 - **Source of truth:** GitHub (issues, releases, this repo). Decisions in `engineering/decisions/`, accepted
   deviations from the standard in `engineering/exceptions.md`. `docs/` is the public website, not documentation.
+
+## Sources of truth
+
+One owner per fact (standard G16). Everything else imports, generates or derives from it.
+
+- **Rules:** the standard at the pinned version above. Deviations: `engineering/exceptions.md`.
+- **App version:** `src-tauri/tauri.conf.json` (the release workflow reads it and stamps `mcp/manifest.json`).
+  `package.json` and `src-tauri/Cargo.toml` repeat it and must match; nothing checks this yet.
+- **Stats API contract:** `docs/openapi.json` (CI fails on breaking changes).
+- **Stats database schema:** `server/migrations/*.sql`.
+- **Extension version:** `chrome-extension/manifest.json` (released separately).
 
 ## Commands
 
