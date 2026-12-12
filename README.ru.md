@@ -238,6 +238,12 @@
 3. Установщик спросит, разрешить ли RigSweep в Microsoft Defender (см. ниже). Решать вам.
 4. Следующие версии можно устанавливать через **🛠️ Параметры → 🔄 Обновления** (начиная с 0.5.0).
 
+Или в PowerShell (скачивает последний установщик из Releases, проверяет его SHA-256 и запускает):
+
+```powershell
+irm https://rigsweep.com/install.ps1 | iex
+```
+
 Или через [Scoop](https://scoop.sh):
 
 ```powershell

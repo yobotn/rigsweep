@@ -240,6 +240,12 @@
 3. يسألك برنامج التثبيت ما إذا كنت تريد السماح بـ RigSweep في Microsoft Defender (انظر أدناه). القرار لك.
 4. يمكن تثبيت الإصدارات اللاحقة من **🛠️ الإعدادات ← 🔄 التحديثات** (بدءًا من الإصدار 0.5.0).
 
+أو من PowerShell (ينزّل أحدث مثبّت من Releases، ويتحقق من قيمة SHA-256 الخاصة به، ثم يشغّله):
+
+```powershell
+irm https://rigsweep.com/install.ps1 | iex
+```
+
 أو باستخدام [Scoop](https://scoop.sh):
 
 <div dir="ltr">

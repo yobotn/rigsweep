@@ -238,6 +238,12 @@ Instale, abra **📊 Relatório → 📸 Medir agora**, faça uma Limpeza dev e 
 3. O instalador pergunta se o RigSweep deve ser permitido no Microsoft Defender (veja abaixo). A escolha é sua.
 4. Versões posteriores podem ser instaladas em **🛠️ Configurações → 🔄 Atualizações** (a partir da 0.5.0).
 
+Ou pelo PowerShell (baixa o instalador mais recente das Releases, confere o SHA-256 e o executa):
+
+```powershell
+irm https://rigsweep.com/install.ps1 | iex
+```
+
 Ou com o [Scoop](https://scoop.sh):
 
 ```powershell

@@ -238,6 +238,12 @@ Python 和 Java 也会运行普通的桌面应用，因此对于这两者，只�
 3. 安装程序会询问是否在 Microsoft Defender 中允许 RigSweep（见下文）。是否允许由你决定。
 4. 之后的版本可以通过 **🛠️ 设置 → 🔄 更新**安装（从 0.5.0 开始）。
 
+也可以在 PowerShell 中安装（从 Releases 下载最新安装程序，校验 SHA-256 后运行）：
+
+```powershell
+irm https://rigsweep.com/install.ps1 | iex
+```
+
 也可以用 [Scoop](https://scoop.sh) 安装：
 
 ```powershell

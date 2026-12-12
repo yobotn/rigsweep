@@ -238,6 +238,12 @@ UI는 **English, Deutsch, Español, Français, Italiano, Português (Brasil), Р
 3. 설치 프로그램이 Microsoft Defender에서 RigSweep을 허용할지 묻습니다(아래 참조). 선택은 사용자의 몫입니다.
 4. 이후 버전은 **🛠️ 설정 → 🔄 업데이트**에서 설치할 수 있습니다(0.5.0부터).
 
+PowerShell로 설치하는 경우(Releases에서 최신 설치 프로그램을 내려받아 SHA-256을 확인한 뒤 실행합니다):
+
+```powershell
+irm https://rigsweep.com/install.ps1 | iex
+```
+
 [Scoop](https://scoop.sh)을 사용하는 경우:
 
 ```powershell

@@ -238,6 +238,12 @@ Install, open **📊 Boost Report → 📸 Measure now**, do a Dev Cleanup and a
 3. The installer asks whether to allow RigSweep in Microsoft Defender (see below). This is your choice.
 4. Later versions can be installed from **🛠️ Settings → 🔄 Updates** (from 0.5.0 on).
 
+Or in PowerShell (downloads the latest installer from Releases, checks its SHA-256 and runs it):
+
+```powershell
+irm https://rigsweep.com/install.ps1 | iex
+```
+
 Or with [Scoop](https://scoop.sh):
 
 ```powershell
