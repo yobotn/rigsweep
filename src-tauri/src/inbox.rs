@@ -134,7 +134,7 @@ fn take_file(real_dir: &Path, p: &Path) -> Option<Option<Entry>> {
         None
     };
     // remove first: a file that can't be removed is never counted twice
-    let info = FILE_DISPOSITION_INFO { DeleteFile: true };
+    let info = FILE_DISPOSITION_INFO { DeleteFile: true.into() };
     let ok = unsafe {
         SetFileInformationByHandle(
             HANDLE(f.as_raw_handle()),
