@@ -1,0 +1,8 @@
+# Advisories cargo audit skips for the app. Each one has a row in engineering/exceptions.md
+# with the reason and an expiry date. Remove the line when the fix is available.
+[advisories]
+ignore = [
+    # zbus 5.19.0 (D-Bus, Linux only) comes from tauri-plugin-single-instance 2.x, which has no
+    # release on the patched zbus 6.9. RigSweep ships for Windows only, where zbus is never compiled.
+    "RUSTSEC-2026-0724",
+]
