@@ -20,4 +20,5 @@ are never excepted.
 | OBS-08 and web-profile analytics (RUM, trackers) | Conflicts with the privacy promise (`docs/privacy/`) | No trackers on the site; only the opt-out anonymous counters described there | @yobotn | 2027-05-23 |
 | Web profile: preview deploy per PR | No PRs (see G2) | `npm run check` + local preview of `docs/` before pushing | @yobotn | 2027-05-23 |
 | CLI profile: multi-OS tests, XDG config paths | Windows-only by design | Tests run on `windows-latest` | @yobotn | 2027-05-23 |
+| `cargo audit` skips RUSTSEC-2026-0724 (`zbus` 5.19.0), in `src-tauri/.cargo/audit.toml` | `zbus` comes only from `tauri-plugin-single-instance` 2.x, whose newest stable release still needs `zbus` 5; the fix is in `zbus` 6.9 | `zbus` is Linux D-Bus code and is never compiled into the Windows app, the only one shipped. Only this one advisory is skipped, and only for the app. Remove the line when the plugin moves to `zbus` 6.9 or later | @yobotn | 2027-03-28 |
 | SC-20 (trusted publishing) | Nothing is published to a package registry | Installers are built from the tag by `release.yml` with an updater signature; SignPath code signing pending | @yobotn | 2027-05-23 |
