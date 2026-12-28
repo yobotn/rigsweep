@@ -159,4 +159,4 @@ Lädt das neueste Installationsprogramm von GitHub Releases und prüft vor dem S
 
 ### 🔏 Codesignierung
 
-Kostenlose Codesignierung bereitgestellt von SignPath.io, Zertifikat von der SignPath Foundation (Antrag läuft; aktuelle Releases sind noch nicht signiert). Die Installationsprogramme werden von GitHub Actions aus dem getaggten Quellcode erstellt. Keine Telemetrie, keine Analysen. Die einzige Netzwerkanfrage ist die Suche nach Updates, und nur, wenn Sie sie aktivieren oder auf „Jetzt suchen“ klicken.
+Kostenlose Codesignierung bereitgestellt von SignPath.io, Zertifikat von der SignPath Foundation (Antrag läuft; aktuelle Releases sind noch nicht signiert). Die Installationsprogramme werden von GitHub Actions aus dem getaggten Quellcode erstellt. RigSweep fragt einmal, ob anonyme Nutzungsstatistiken geteilt werden sollen, und vor Ihrer Antwort wird nichts gesendet. Nach Updates wird nur gesucht, wenn Sie die Suche aktivieren oder auf „Jetzt suchen“ klicken.

@@ -159,4 +159,4 @@ Descarga el instalador más reciente de GitHub Releases y comprueba su SHA-256 a
 
 ### 🔏 Firma de código
 
-Firma de código gratuita proporcionada por SignPath.io, certificado de SignPath Foundation (solicitud en curso; las versiones actuales aún no están firmadas). Los instaladores se compilan desde el código etiquetado con GitHub Actions. Sin telemetría ni analíticas. La única petición de red es la búsqueda de actualizaciones, y solo si la activas o haces clic en Buscar ahora.
+Firma de código gratuita proporcionada por SignPath.io, certificado de SignPath Foundation (solicitud en curso; las versiones actuales aún no están firmadas). Los instaladores se compilan desde el código etiquetado con GitHub Actions. RigSweep pregunta una vez si quieres compartir estadísticas de uso anónimas, y no se envía nada antes de que respondas. Las actualizaciones solo se buscan si activas la búsqueda o haces clic en Buscar ahora.

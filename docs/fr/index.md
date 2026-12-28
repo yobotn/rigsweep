@@ -159,4 +159,4 @@ Télécharge le dernier programme d'installation depuis GitHub Releases et véri
 
 ### 🔏 Signature de code
 
-Signature de code gratuite fournie par SignPath.io, certificat de SignPath Foundation (demande en cours ; les versions actuelles ne sont pas encore signées). Les programmes d'installation sont compilés à partir du code tagué par GitHub Actions. Ni télémétrie ni analytique. La seule requête réseau est la recherche de mises à jour, et seulement si vous l'activez ou cliquez sur Rechercher maintenant.
+Signature de code gratuite fournie par SignPath.io, certificat de SignPath Foundation (demande en cours ; les versions actuelles ne sont pas encore signées). Les programmes d'installation sont compilés à partir du code tagué par GitHub Actions. RigSweep demande une fois s'il peut partager des statistiques d'utilisation anonymes, et rien n'est envoyé avant votre réponse. Les mises à jour ne sont recherchées que si vous activez la recherche ou cliquez sur Rechercher maintenant.

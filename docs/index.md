@@ -91,7 +91,7 @@ The installer **asks** whether to exclude only its own folder, and the uninstall
 
 ## Privacy
 
-Free code signing provided by SignPath.io, certificate by SignPath Foundation (application in progress; current releases are not signed yet). Installers are built from the tagged source by GitHub Actions. No telemetry, no analytics. The only network request is the update check, and only if you turn it on or click Check now. Full policy: https://rigsweep.com/privacy/
+Free code signing provided by SignPath.io, certificate by SignPath Foundation (application in progress; current releases are not signed yet). Installers are built from the tagged source by GitHub Actions. RigSweep asks once whether to share anonymous usage stats, and nothing is sent before you answer. The update check runs only if you turn it on or click Check now. Full policy: https://rigsweep.com/privacy/
 
 ## Disclaimer
 
